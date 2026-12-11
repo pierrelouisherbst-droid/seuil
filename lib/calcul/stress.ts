@@ -20,6 +20,42 @@ export function indiceSolidite(gain: number, seuils: SeuilsSolidite = baremes.so
   return "Fragile";
 }
 
+export interface Chocs {
+  projet: ProjetLocatif;
+  scenario: Scenario;
+  options: OptionsProjection;
+}
+
+export const LIBELLES_STRESS = (p: ParametresStress = baremes.stress): Record<IdStress, string> => ({
+  vacance: `${p.vacanceMoisSupplementaires} mois sans locataire par an`,
+  "taxe-fonciere": `Taxe foncière +${Math.round(p.hausseTaxeFonciere * 100)} %`,
+  travaux: `${new Intl.NumberFormat("fr-FR").format(p.travauxMontant)} € de travaux en année ${p.travauxAnnee}`,
+  "baisse-prix": `Prix du marché −${Math.round(p.baissePrix * 100)} %`,
+});
+
+/** Applique un ou plusieurs chocs à la fois (ils se cumulent). */
+export function appliquerStress(
+  base: Chocs,
+  actifs: readonly IdStress[],
+  p: ParametresStress = baremes.stress,
+): Chocs {
+  let { projet, scenario, options } = base;
+  if (actifs.includes("vacance")) {
+    scenario = { ...scenario, moisVacance: scenario.moisVacance + p.vacanceMoisSupplementaires };
+  }
+  if (actifs.includes("taxe-fonciere")) {
+    projet = { ...projet, charges: { ...projet.charges, taxeFonciere: projet.charges.taxeFonciere * (1 + p.hausseTaxeFonciere) } };
+  }
+  if (actifs.includes("travaux")) {
+    options = { ...options, travaux: [...(options.travaux ?? []), { annee: p.travauxAnnee, montant: p.travauxMontant }] };
+  }
+  if (actifs.includes("baisse-prix")) {
+    options = { ...options, decoteValeur: 1 - (1 - (options.decoteValeur ?? 0)) * (1 - p.baissePrix) };
+  }
+  return { projet, scenario, options };
+}
+
+/** Chaque choc pris seul, avec son indice de solidité. */
 export function stressTests(
   projet: ProjetLocatif,
   scenario: Scenario,
@@ -29,42 +65,12 @@ export function stressTests(
 ): ResultatStress[] {
   const horizon = seuils.horizonAns;
   const opts: OptionsProjection = { ...options, horizonAns: Math.max(options.horizonAns ?? 0, horizon) };
-
-  const chocs: { id: IdStress; libelle: string; projection: ProjectionLocative }[] = [
-    {
-      id: "vacance",
-      libelle: `${p.vacanceMoisSupplementaires} mois de vacance en plus chaque année`,
-      projection: projectionLocative(projet, { ...scenario, moisVacance: scenario.moisVacance + p.vacanceMoisSupplementaires }, opts),
-    },
-    {
-      id: "taxe-fonciere",
-      libelle: `Taxe foncière +${Math.round(p.hausseTaxeFonciere * 100)} %`,
-      projection: projectionLocative(
-        { ...projet, charges: { ...projet.charges, taxeFonciere: projet.charges.taxeFonciere * (1 + p.hausseTaxeFonciere) } },
-        scenario,
-        opts,
-      ),
-    },
-    {
-      id: "travaux",
-      libelle: `${p.travauxMontant} € de travaux en année ${p.travauxAnnee}`,
-      projection: projectionLocative(projet, scenario, {
-        ...opts,
-        travaux: [...(opts.travaux ?? []), { annee: p.travauxAnnee, montant: p.travauxMontant }],
-      }),
-    },
-    {
-      id: "baisse-prix",
-      libelle: `Prix du bien −${Math.round(p.baissePrix * 100)} %`,
-      projection: projectionLocative(projet, scenario, {
-        ...opts,
-        decoteValeur: 1 - (1 - (opts.decoteValeur ?? 0)) * (1 - p.baissePrix),
-      }),
-    },
-  ];
-
-  return chocs.map((c) => {
-    const gainNet10 = c.projection.gainNet(horizon);
-    return { ...c, gainNet10, indice: indiceSolidite(gainNet10, seuils) };
+  const libelles = LIBELLES_STRESS(p);
+  const ids: IdStress[] = ["vacance", "taxe-fonciere", "travaux", "baisse-prix"];
+  return ids.map((id) => {
+    const c = appliquerStress({ projet, scenario, options: opts }, [id], p);
+    const projection = projectionLocative(c.projet, c.scenario, c.options);
+    const gainNet10 = projection.gainNet(horizon);
+    return { id, libelle: libelles[id], projection, gainNet10, indice: indiceSolidite(gainNet10, seuils) };
   });
 }

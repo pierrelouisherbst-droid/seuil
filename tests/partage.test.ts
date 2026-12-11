@@ -1,0 +1,78 @@
+import { describe, expect, it } from "vitest";
+import { ETAT_DEFAUT, decoderEtat, encoderEtat, type EtatSimulation } from "@/lib/partage/etat";
+import { projetLocatif, simuler } from "@/lib/partage/simulation";
+import { projectionLocative, baremes } from "@/lib/calcul";
+
+describe("État dans l'adresse", () => {
+  it("l'état par défaut donne une adresse vide, et inversement", () => {
+    expect(encoderEtat(ETAT_DEFAUT)).toBe("");
+    expect(decoderEtat("")).toEqual(ETAT_DEFAUT);
+  });
+
+  it("aller-retour : ce qu'on encode revient à l'identique", () => {
+    const e: EtatSimulation = {
+      ...ETAT_DEFAUT,
+      objectif: "loc",
+      duo: true,
+      revenus: 2600,
+      revenus2: 1800,
+      credits: 150,
+      apport: 22_000,
+      duree: 20,
+      profil: "fragile",
+      bien: "neuf",
+      primo: false,
+      loyer: 720,
+      taxeFonciere: 1000,
+      copropriete: 450,
+      assurancePno: 120,
+      part: 60,
+    };
+    const url = encoderEtat(e);
+    expect(url.startsWith("?")).toBe(true);
+    expect(decoderEtat(url.slice(1))).toEqual(e);
+  });
+
+  it("un lien abîmé ou bricolé retombe sur des valeurs sûres", () => {
+    const e = decoderEtat("r=abc&c=-500&a=99999999&n=30&p=riche&b=chateau&o=x&pt=3&l=");
+    expect(e.revenus).toBe(ETAT_DEFAUT.revenus);
+    expect(e.credits).toBe(0);
+    expect(e.apport).toBe(80_000);
+    expect(e.duree).toBe(ETAT_DEFAUT.duree);
+    expect(e.profil).toBe(ETAT_DEFAUT.profil);
+    expect(e.bien).toBe(ETAT_DEFAUT.bien);
+    expect(e.objectif).toBe(ETAT_DEFAUT.objectif);
+    expect(e.part).toBe(10);
+    expect(e.loyer).toBe(ETAT_DEFAUT.loyer);
+  });
+
+  it("accepte aussi un objet URLSearchParams (ce que donne le navigateur)", () => {
+    expect(decoderEtat(new URLSearchParams("d=1&r=3000")).revenus).toBe(3000);
+  });
+
+  it("arrondit au pas du curseur", () => {
+    expect(decoderEtat("r=2433").revenus).toBe(2450);
+  });
+});
+
+describe("Simulation complète depuis l'état", () => {
+  it("l'état par défaut retrouve la première ligne de cas-de-test.md", () => {
+    const s = simuler(ETAT_DEFAUT);
+    expect(Math.abs(s.credit.capital - 153_472)).toBeLessThan(1);
+    expect(Math.abs(s.prix.prix - 155_291)).toBeLessThan(1);
+    expect(Math.abs(s.mensualite - 840)).toBeLessThan(1e-9);
+  });
+
+  it("le bien locatif par défaut retrouve la projection centrale de cas-de-test.md", () => {
+    const s = simuler(ETAT_DEFAUT);
+    const p = projectionLocative(projetLocatif(ETAT_DEFAUT, s), baremes.scenarios.central);
+    expect(Math.abs(p.effortAnnuel - 4580)).toBeLessThan(1);
+    expect(Math.abs(p.gainNet(10) - 9_972)).toBeLessThan(1);
+  });
+
+  it("à deux, les revenus s'additionnent", () => {
+    const seul = simuler(ETAT_DEFAUT);
+    const deux = simuler({ ...ETAT_DEFAUT, duo: true });
+    expect(deux.credit.mensualiteMax).toBe(seul.credit.mensualiteMax + ETAT_DEFAUT.revenus2 * baremes.tauxEndettementMax);
+  });
+});

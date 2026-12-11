@@ -6,3 +6,4 @@ export * from "./locatif";
 export * from "./stress";
 export * from "./placement";
 export * from "./arrondis";
+export * from "./usure";

@@ -1,0 +1,126 @@
+/**
+ * État d'une simulation, encodé dans l'adresse (paramètres courts).
+ * Rien n'est stocké ailleurs : le lien EST la sauvegarde.
+ * Toute valeur reçue est contrôlée (bornes, listes) : un lien abîmé retombe sur les valeurs par défaut.
+ */
+import type { Profil, TypeBien } from "@/lib/calcul";
+
+export interface EtatSimulation {
+  objectif: "rp" | "loc";
+  duo: boolean;
+  revenus: number;
+  revenus2: number;
+  credits: number;
+  apport: number;
+  duree: 15 | 20 | 25;
+  profil: Profil;
+  bien: TypeBien;
+  primo: boolean;
+  /** Locatif : loyer mensuel hors charges et charges annuelles du propriétaire. */
+  loyer: number;
+  taxeFonciere: number;
+  copropriete: number;
+  assurancePno: number;
+  /** Achat à deux : ta part du bien, en %. */
+  part: number;
+}
+
+/**
+ * Valeurs de départ. Revenus, apport et bien locatif reprennent l'exemple de cas-de-test.md :
+ * ce sont des points de départ modifiables, pas des chiffres de marché.
+ */
+export const ETAT_DEFAUT: EtatSimulation = {
+  objectif: "rp",
+  duo: false,
+  revenus: 2400,
+  revenus2: 2000,
+  credits: 0,
+  apport: 15_000,
+  duree: 25,
+  profil: "moyen",
+  bien: "ancien",
+  primo: true,
+  loyer: 650,
+  taxeFonciere: 900,
+  copropriete: 600,
+  assurancePno: 150,
+  part: 50,
+};
+
+/** Bornes des curseurs (et des valeurs acceptées dans un lien). */
+export const BORNES = {
+  revenus: { min: 1200, max: 6000, pas: 50 },
+  revenus2: { min: 0, max: 6000, pas: 50 },
+  credits: { min: 0, max: 800, pas: 10 },
+  apport: { min: 0, max: 80_000, pas: 1000 },
+  loyer: { min: 200, max: 2500, pas: 10 },
+  taxeFonciere: { min: 0, max: 4000, pas: 50 },
+  copropriete: { min: 0, max: 4000, pas: 50 },
+  assurancePno: { min: 0, max: 600, pas: 10 },
+  part: { min: 10, max: 90, pas: 5 },
+} as const;
+
+type CleNombre = keyof typeof BORNES;
+
+const CLES: Record<keyof EtatSimulation, string> = {
+  objectif: "o",
+  duo: "d",
+  revenus: "r",
+  revenus2: "r2",
+  credits: "c",
+  apport: "a",
+  duree: "n",
+  profil: "p",
+  bien: "b",
+  primo: "pz",
+  loyer: "l",
+  taxeFonciere: "tf",
+  copropriete: "cp",
+  assurancePno: "pno",
+  part: "pt",
+};
+
+const parmi = <T extends string | number>(v: string | null, liste: readonly T[], defaut: T): T =>
+  (liste.find((x) => String(x) === v) ?? defaut) as T;
+
+function nombre(v: string | null, cle: CleNombre): number {
+  const b = BORNES[cle];
+  const n = Number(v);
+  if (v === null || v === "" || !Number.isFinite(n)) return ETAT_DEFAUT[cle];
+  return Math.min(b.max, Math.max(b.min, Math.round(n / b.pas) * b.pas));
+}
+
+export function decoderEtat(params: URLSearchParams | string): EtatSimulation {
+  const q = typeof params === "string" ? new URLSearchParams(params) : params;
+  const g = (k: keyof EtatSimulation) => q.get(CLES[k]);
+  const bool = (k: "duo" | "primo") => (g(k) === null ? ETAT_DEFAUT[k] : g(k) === "1");
+  return {
+    objectif: parmi(g("objectif"), ["rp", "loc"] as const, ETAT_DEFAUT.objectif),
+    duo: bool("duo"),
+    revenus: nombre(g("revenus"), "revenus"),
+    revenus2: nombre(g("revenus2"), "revenus2"),
+    credits: nombre(g("credits"), "credits"),
+    apport: nombre(g("apport"), "apport"),
+    duree: parmi(g("duree"), [15, 20, 25] as const, ETAT_DEFAUT.duree),
+    profil: parmi(g("profil"), ["excellent", "moyen", "fragile"] as const, ETAT_DEFAUT.profil),
+    bien: parmi(g("bien"), ["ancien", "neuf"] as const, ETAT_DEFAUT.bien),
+    primo: bool("primo"),
+    loyer: nombre(g("loyer"), "loyer"),
+    taxeFonciere: nombre(g("taxeFonciere"), "taxeFonciere"),
+    copropriete: nombre(g("copropriete"), "copropriete"),
+    assurancePno: nombre(g("assurancePno"), "assurancePno"),
+    part: nombre(g("part"), "part"),
+  };
+}
+
+/** Encode seulement ce qui diffère des valeurs par défaut : liens courts. */
+export function encoderEtat(e: EtatSimulation): string {
+  const q = new URLSearchParams();
+  for (const k of Object.keys(CLES) as (keyof EtatSimulation)[]) {
+    if (e[k] === ETAT_DEFAUT[k]) continue;
+    const v = e[k];
+    q.set(CLES[k], typeof v === "boolean" ? (v ? "1" : "0") : String(v));
+  }
+  const s = q.toString();
+  return s ? `?${s}` : "";
+}

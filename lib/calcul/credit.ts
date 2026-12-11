@@ -114,3 +114,9 @@ export function dureeMaxAutorisee(
     (projet.partTravaux ?? 0) >= b.seuilTravauxDerogatoire;
   return derogatoire ? b.dureeMaxDerogatoireAns : b.dureeMaxAns;
 }
+
+/** Coût total du crédit sur toute sa durée : intérêts + assurance (mensualités payées − capital). */
+export function coutTotalCredit(pret: Pret & { tauxAssuranceAnnuel: number }): number {
+  const mensualite = mensualiteHorsAssurance(pret) + assuranceMensuelle(pret.capital, pret.tauxAssuranceAnnuel);
+  return mensualite * pret.dureeAns * 12 - pret.capital;
+}

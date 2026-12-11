@@ -64,6 +64,14 @@ export const baremes = {
   majGlobale: brut.maj_globale,
   sourcesTaux,
   sourceEndettement: brut.credit.taux_endettement_max.source,
+  /** Seuil de l'usure pour les prêts de 20 ans et plus (taux annuel, fraction). */
+  tauxUsure20AnsEtPlus: brut.credit.taux_usure_20_ans_et_plus.valeur / 100,
+  periodeUsure: brut.credit.taux_usure_20_ans_et_plus.periode,
+  prelevementsSociaux: {
+    locationVide: brut.fiscalite_locative.prelevements_sociaux.revenus_fonciers_location_vide.valeur,
+    lmnp: brut.fiscalite_locative.prelevements_sociaux.meuble_lmnp_bic.valeur,
+  },
+  ptz: brut.ptz.logements,
   tauxEndettementMax: brut.credit.taux_endettement_max.valeur,
   dureeMaxAns: brut.credit.duree_max_ans.valeur,
   dureeMaxDerogatoireAns: brut.credit.duree_max_ans.exception.valeur,

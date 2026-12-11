@@ -228,3 +228,64 @@ describe("Garde-fous", () => {
     expect(() => comparatifPlacement(p, { rendementAnnuel: 0.04, horizonAns: 10 })).toThrow(RangeError);
   });
 });
+
+describe("Coût du crédit, TAEG et usure", () => {
+  it("coût total : 840 € × 300 mois − 153 472 € ≈ 98 528 € (98 500 € dans la maquette)", async () => {
+    const { coutTotalCredit } = await import("@/lib/calcul");
+    expect(Math.abs(coutTotalCredit({ ...pretLigne1, tauxAssuranceAnnuel: 0.003 }) - 98_528)).toBeLessThan(1);
+  });
+
+  it("sans frais ni assurance, le TAEG est le taux nominal converti en actuariel", async () => {
+    const { taegActuariel, mensualiteHorsAssurance } = await import("@/lib/calcul");
+    const m = mensualiteHorsAssurance(pretLigne1);
+    const taeg = taegActuariel({ capital: pretLigne1.capital, mensualite: m, mois: 300, fraisInitiaux: 0 });
+    expect(taeg).toBeCloseTo((1 + 0.039 / 12) ** 12 - 1, 9);
+  });
+
+  it("l'assurance et la garantie font monter le TAEG", async () => {
+    const { taegActuariel } = await import("@/lib/calcul");
+    const taeg = taegActuariel({ capital: pretLigne1.capital, mensualite: 840, mois: 300, fraisInitiaux: 0.01 * pretLigne1.capital });
+    expect(taeg).toBeGreaterThan(0.0397);
+    expect(taeg).toBeLessThan(baremes.tauxUsure20AnsEtPlus);
+  });
+
+  it("cas limites du TAEG : rien reçu ou mensualités qui ne remboursent même pas le capital", async () => {
+    const { taegActuariel } = await import("@/lib/calcul");
+    expect(taegActuariel({ capital: 1000, mensualite: 10, mois: 12, fraisInitiaux: 1000 })).toBe(0);
+    expect(taegActuariel({ capital: 1000, mensualite: 10, mois: 12, fraisInitiaux: 0 })).toBe(0);
+    expect(taegActuariel({ capital: 1000, mensualite: 0, mois: 12, fraisInitiaux: 0 })).toBe(0);
+  });
+
+  it("alerte usure : 5,5 % sur 25 ans dépasse le seuil de 5,40 %", async () => {
+    const { verifierUsure, mensualiteHorsAssurance } = await import("@/lib/calcul");
+    const pret = { capital: 150_000, tauxAnnuel: 0.055, dureeAns: 25 };
+    const r = verifierUsure({ capital: 150_000, mensualite: mensualiteHorsAssurance(pret), mois: 300, fraisInitiaux: 0, dureeAns: 25 });
+    expect(r.seuil).toBeCloseTo(0.054, 12);
+    expect(r.depasse).toBe(true);
+  });
+
+  it("pas de seuil connu sous 20 ans : on ne conclut pas", async () => {
+    const { verifierUsure } = await import("@/lib/calcul");
+    const r = verifierUsure({ capital: 100_000, mensualite: 800, mois: 180, fraisInitiaux: 1000, dureeAns: 15 });
+    expect(r.seuil).toBeNull();
+    expect(r.depasse).toBeNull();
+  });
+});
+
+describe("Stress tests cumulés", () => {
+  it("cumuler deux chocs dégrade plus que chacun seul", async () => {
+    const { appliquerStress } = await import("@/lib/calcul");
+    const gain = (ids: Parameters<typeof appliquerStress>[1]) => {
+      const c = appliquerStress({ projet: projetType, scenario: central, options: {} }, ids);
+      return projectionLocative(c.projet, c.scenario, c.options).gainNet(10);
+    };
+    expect(gain(["vacance", "travaux"])).toBeLessThan(Math.min(gain(["vacance"]), gain(["travaux"])));
+    expect(gain([])).toBeCloseTo(projectionLocative(projetType, central).gainNet(10), 9);
+  });
+
+  it("baisse de prix appliquée deux fois : −10 % puis −10 %", async () => {
+    const { appliquerStress } = await import("@/lib/calcul");
+    const c = appliquerStress({ projet: projetType, scenario: central, options: { decoteValeur: 0.1 } }, ["baisse-prix"]);
+    expect(c.options.decoteValeur).toBeCloseTo(0.19, 12);
+  });
+});
