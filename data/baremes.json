@@ -1,142 +1,149 @@
 {
-  "_meta": {
-    "description": "Barèmes du simulateur Seuil. Chaque valeur porte sa source, sa date et un drapeau a_verifier. Aucun chiffre réglementaire ne doit être écrit en dur ailleurs.",
-    "mise_a_jour": "2026-12-11"
-  },
-  "endettement": {
-    "taux_max": {
+  "_lisez_moi": "Chaque valeur porte sa source et la date de vérification. 'a_verifier: true' = vient d'une source secondaire (courtier, presse) ou d'une hypothèse Seuil : à confirmer sur un texte officiel avant la mise en ligne. Mettre à jour les taux chaque mois.",
+  "maj_globale": "2026-12-11",
+
+  "credit": {
+    "taux_endettement_max": {
       "valeur": 0.35,
-      "unite": "part des revenus nets, assurance comprise",
-      "source": "HCSF, décision D-HCSF-2021-7 (norme juridiquement contraignante depuis le 1er janvier 2022)",
-      "date": "2021-12",
+      "note": "Assurance emprunteur comprise. Les banques peuvent déroger pour 20 % de leurs dossiers.",
+      "source": "Décision HCSF D-HCSF-2021-7, maintenue en 2026 (cafpi.fr, meilleurtaux.com)",
+      "url": "https://www.cafpi.fr/credit-immobilier/actualites/hcsf-2026-pas-d-assouplissement-des-regles-du-credit-immobilier-ce-que-cela-change-pour-votre-projet",
+      "verifie_le": "2026-12-11",
       "a_verifier": true
-    }
-  },
-  "duree": {
-    "max_ans": {
+    },
+    "duree_max_ans": {
       "valeur": 25,
-      "source": "HCSF, décision D-HCSF-2021-7",
-      "date": "2021-12",
+      "exception": { "valeur": 27, "cas": "neuf (VEFA), construction, ou travaux ≥ 10 % du coût, avec différé d'amortissement" },
+      "source": "HCSF",
+      "url": "https://www.pretto.fr/pret-immobilier/hcsf/assouplissements-credit-immobilier-hcsf",
+      "verifie_le": "2026-12-11",
       "a_verifier": true
     },
-    "max_ans_derogatoire": {
-      "valeur": 27,
-      "conditions": "neuf (VEFA), construction ou travaux ≥ 10 % du coût total, avec différé d'amortissement",
-      "source": "HCSF, décision D-HCSF-2021-7",
-      "date": "2021-12",
-      "a_verifier": true
+    "taux_par_profil": {
+      "moyen":     { "15": 3.55, "20": 3.80, "25": 3.90, "source": "Baromètre Meilleurtaux, taux moyens négociés, décembre 2026" },
+      "excellent": { "15": 3.35, "20": 3.50, "25": 3.70, "source": "Baromètre Meilleurtaux, meilleurs dossiers, 7 décembre 2026" },
+      "fragile":   { "15": 3.95, "20": 4.20, "25": 4.30, "source": "Hypothèse Seuil, dans la fourchette haute observée (jusqu'à environ 4,40 %)" },
+      "url": "https://www.meilleurtaux.com/credit-immobilier/actualites/2026-decembre/credit-immobilier-les-taux-montent-encore-en-decembre.html",
+      "verifie_le": "2026-12-11",
+      "a_verifier": true,
+      "frequence_maj": "mensuelle"
     },
-    "seuil_travaux_derogatoire": {
-      "valeur": 0.10,
-      "unite": "part des travaux dans le coût total de l'opération",
-      "source": "HCSF, décision D-HCSF-2021-7",
-      "date": "2021-12",
-      "a_verifier": true
-    }
-  },
-  "taux_credit": {
-    "valeur": {
-      "excellent": { "15": 0.0345, "20": 0.0360, "25": 0.0370 },
-      "moyen": { "15": 0.0355, "20": 0.0380, "25": 0.0390 },
-      "fragile": { "15": 0.0395, "20": 0.0415, "25": 0.0430 }
+    "taux_usure_20_ans_et_plus": {
+      "valeur": 5.40,
+      "periode": "1er octobre au 31 décembre 2026",
+      "source": "Banque de France, cité par selectra.info",
+      "url": "https://selectra.info/finance/actualites/marche/credit-immobilier-taux-4-pourcent-25-ans",
+      "verifie_le": "2026-12-11",
+      "a_verifier": true,
+      "frequence_maj": "trimestrielle"
     },
-    "unite": "taux nominal annuel hors assurance, par profil et par durée (années)",
-    "source": "Valeurs d'exemple alignées sur cas-de-test.md. À remplacer par un baromètre de courtier daté avant mise en ligne.",
-    "date": "2026-12",
-    "a_verifier": true
-  },
-  "assurance_emprunteur": {
-    "taux_annuel": {
+    "taux_assurance_annuel": {
       "valeur": 0.003,
-      "unite": "part du capital emprunté par an",
-      "source": "Hypothèse cas-de-test.md (ordre de grandeur pour un emprunteur de moins de 35 ans)",
-      "date": "2026-12",
+      "note": "Hypothèse moyenne pour un jeune emprunteur, sur le capital initial. Rendre modifiable.",
+      "source": "Hypothèse Seuil",
       "a_verifier": true
-    }
-  },
-  "garantie": {
-    "taux": {
+    },
+    "taux_garantie": {
       "valeur": 0.01,
-      "unite": "part du capital emprunté, payée à l'achat",
-      "source": "Hypothèse cas-de-test.md (ordre de grandeur caution type Crédit Logement)",
-      "date": "2026-12",
+      "note": "Caution ou hypothèque, ordre de grandeur. Rendre modifiable.",
+      "source": "Hypothèse Seuil",
       "a_verifier": true
     }
   },
+
   "frais_notaire": {
-    "ancien": {
-      "valeur": 0.075,
-      "unite": "part du prix",
-      "source": "Hypothèse cas-de-test.md. Attention : depuis la loi de finances 2025, la plupart des départements ont relevé les droits de mutation, ce qui porte plutôt les frais à environ 8 % dans l'ancien.",
-      "date": "2026-12",
-      "a_verifier": true
-    },
-    "neuf": {
-      "valeur": 0.025,
-      "unite": "part du prix",
-      "source": "Hypothèse cas-de-test.md",
-      "date": "2026-12",
-      "a_verifier": true
-    }
-  },
-  "apport": {
-    "conseille_pct": {
-      "valeur": 0.10,
-      "unite": "part du prix visé, couvre frais de notaire et garantie",
-      "source": "Usage bancaire courant ; hypothèse cas-de-test.md",
-      "date": "2026-12",
-      "a_verifier": true
-    }
-  },
-  "scenarios": {
-    "valeur": {
-      "pessimiste": { "croissance_prix_annuelle": 0.0, "mois_vacance": 2 },
-      "central": { "croissance_prix_annuelle": 0.015, "mois_vacance": 1 },
-      "optimiste": { "croissance_prix_annuelle": 0.03, "mois_vacance": 0 }
-    },
-    "source": "Hypothèses Seuil, cas-de-test.md",
-    "date": "2026-12",
+    "ancien": { "valeur": 0.075, "note": "Ordre de grandeur, varie selon le département et le prix." },
+    "neuf":   { "valeur": 0.025 },
+    "source": "Ordres de grandeur usuels, à remplacer par un calcul détaillé (droits de mutation du département + émoluments)",
     "a_verifier": true
   },
-  "stress_tests": {
-    "valeur": {
-      "vacance_mois_supplementaires": 3,
+
+  "apport_conseille_pct": {
+    "valeur": 0.10,
+    "note": "Couvre frais de notaire et garantie dans l'ancien.",
+    "source": "Hypothèse Seuil",
+    "a_verifier": true
+  },
+
+  "ptz": {
+    "beneficiaires": "Primo-accédants : pas propriétaire de sa résidence principale au cours des 2 dernières années (sauf exceptions).",
+    "logements": {
+      "neuf": "Tout le territoire depuis avril 2025.",
+      "ancien": "Avec travaux d'au moins 25 % du coût total de l'opération, en zones B2 et C (zones détendues)."
+    },
+    "evolution_2026": "Conditions inchangées par rapport à 2025.",
+    "plafonds_revenus": "À COMPLÉTER depuis service-public.fr (tableau par zone et nombre de personnes).",
+    "quotites": "À COMPLÉTER (part du coût financée selon la tranche de revenus et le type de logement).",
+    "sources": [
+      "https://www.banquepopulaire.fr/emprunter/pret-a-taux-zero-ptz/ptz-2026/",
+      "https://edito.seloger.com/financement/aides-financieres/ptz-2026-change-achat-article-22718_2.html",
+      "https://www.pap.fr/acheteur/aides-achat/le-ptz-dans-l-ancien-en-2023/a17323"
+    ],
+    "verifie_le": "2026-12-11",
+    "a_verifier": true
+  },
+
+  "fiscalite_locative": {
+    "prelevements_sociaux": {
+      "revenus_fonciers_location_vide": { "valeur": 0.172, "note": "Non concernés par la hausse de CSG de 2026." },
+      "meuble_lmnp_bic": { "valeur": 0.186, "note": "CSG portée de 9,2 % à 10,6 % au 1er janvier 2026." },
+      "plus_values_immobilieres": { "valeur": 0.172 },
+      "sources": [
+        "https://www.service-public.gouv.fr/particuliers/vosdroits/F2329",
+        "https://www.pap.fr/actualites/proprietaires-vous-echapperez-a-la-hausse-de-la-csg-en-2026-sauf-si/a29229"
+      ],
+      "verifie_le": "2026-12-11",
+      "a_verifier": true
+    },
+    "micro_foncier": {
+      "abattement": 0.30,
+      "plafond_recettes": 15000,
+      "note": "Le budget 2026 devait améliorer ce régime : vérifier les paramètres définitifs de la loi de finances 2026.",
+      "a_verifier": true
+    },
+    "micro_bic_longue_duree": {
+      "abattement": 0.50,
+      "plafond_recettes": 83600,
+      "source": "investissement-locatif.com, d'après la loi de finances 2026",
+      "url": "https://www.investissement-locatif.com/lmnp-2026.html",
+      "a_verifier": true
+    },
+    "lmnp_reel": {
+      "note": "Amortissement du bien possible. Depuis la loi de finances 2025, les amortissements sont réintégrés dans le calcul de la plus-value à la revente (sauf résidences étudiantes, seniors, EHPAD).",
+      "url": "https://www.trackstone.fr/blog/finance/lmnp-2026",
+      "a_verifier": true
+    },
+    "statut_bailleur_prive": {
+      "note": "Créé par la loi de finances 2026 (loi n° 2026-103). Location vide, amortissement des revenus fonciers (environ 3 % à 5,5 % selon la source). Neuf achevé après le 1er janvier 2026 (RE2020) ou ancien avec au moins 20 % de travaux. Plafonds de loyer : à compléter.",
+      "urls": [
+        "https://formation.lefebvre-dalloz.fr/actualite/budget-2026-le-statut-du-bailleur-prive-adopte",
+        "https://www.investissement-locatif.com/budget-2026-ce-qui-change-pour-les-proprietaires.html"
+      ],
+      "a_verifier": true
+    }
+  },
+
+  "dpe_interdiction_location": {
+    "G": "2025-01-01",
+    "F": "2028-01-01",
+    "E": "2034-01-01",
+    "note": "France métropolitaine. Outre-mer : G en 2028, F en 2031.",
+    "url": "https://agirpourlatransition.ademe.fr/particuliers/amenager-maison/renover/realiser-dpe",
+    "verifie_le": "2026-12-11"
+  },
+
+  "projections": {
+    "scenarios": {
+      "pessimiste": { "croissance_prix": 0.0,   "mois_vacance": 2 },
+      "central":    { "croissance_prix": 0.015, "mois_vacance": 1 },
+      "optimiste":  { "croissance_prix": 0.03,  "mois_vacance": 0 }
+    },
+    "stress_tests": {
+      "vacance_supplementaire_mois": 3,
       "hausse_taxe_fonciere": 0.30,
-      "travaux_montant": 8000,
-      "travaux_annee": 3,
+      "travaux_imprevus": { "montant": 8000, "annee": 3 },
       "baisse_prix": 0.10
     },
-    "source": "Hypothèses Seuil (CLAUDE.md)",
-    "date": "2026-12",
-    "a_verifier": true
-  },
-  "indice_solidite": {
-    "valeur": {
-      "seuil_solide": 20000,
-      "seuil_correct": 0,
-      "horizon_ans": 10
-    },
-    "source": "Hypothèses Seuil (CLAUDE.md), seuils à affiner",
-    "date": "2026-12",
-    "a_verifier": true
-  },
-  "placement": {
-    "rendement_defaut": {
-      "valeur": 0.04,
-      "unite": "rendement annuel, modifiable par l'utilisateur",
-      "source": "Hypothèse cas-de-test.md",
-      "date": "2026-12",
-      "a_verifier": true
-    }
-  },
-  "arrondis": {
-    "valeur": {
-      "capacite": 500,
-      "prix": 1000,
-      "mensualite": 1
-    },
-    "source": "Règle d'affichage Seuil (CLAUDE.md), pas un chiffre réglementaire",
-    "date": "2026-12",
-    "a_verifier": false
+    "source": "Hypothèses Seuil, modifiables par l'utilisateur"
   }
 }

@@ -29,55 +29,69 @@ export interface SeuilsSolidite {
   horizonAns: number;
 }
 
-const s = brut.scenarios.valeur;
+const sc = brut.projections.scenarios;
 const scenario = (n: NomScenario): Scenario => ({
-  croissancePrixAnnuelle: s[n].croissance_prix_annuelle,
-  moisVacance: s[n].mois_vacance,
+  croissancePrixAnnuelle: sc[n].croissance_prix,
+  moisVacance: sc[n].mois_vacance,
 });
 
-/** Grille des taux : profil → durée (ans) → taux annuel. */
-const grilleTaux: Record<Profil, Record<number, number>> = Object.fromEntries(
-  Object.entries(brut.taux_credit.valeur).map(([profil, parDuree]) => [
+/** Le kit exprime les taux en pourcentage (3.90) : on les convertit en fraction (0,039). */
+const enFraction = (pourcent: number): number => pourcent / 100;
+
+/** Grille des taux : profil → durée (ans) → taux annuel. Les clés non numériques (source) sont ignorées. */
+const grilleTaux = Object.fromEntries(
+  (["excellent", "moyen", "fragile"] as const).map((profil) => [
     profil,
-    Object.fromEntries(Object.entries(parDuree).map(([d, t]) => [Number(d), t])),
+    Object.fromEntries(
+      Object.entries(brut.credit.taux_par_profil[profil])
+        .filter(([cle]) => /^\d+$/.test(cle))
+        .map(([d, t]) => [Number(d), enFraction(t as number)]),
+    ),
   ]),
 ) as Record<Profil, Record<number, number>>;
 
-const st = brut.stress_tests.valeur;
-const so = brut.indice_solidite.valeur;
+const st = brut.projections.stress_tests;
+
+/*
+ * VALEURS ABSENTES DE data/baremes.json (kit) — reprises de CLAUDE.md en attendant
+ * qu'on décide de les ajouter au JSON. Aucune n'est un chiffre de marché ; le seuil
+ * de travaux vient de la règle HCSF citée en texte dans duree_max_ans.exception.cas.
+ */
+const MANQUANTS_DANS_LE_JSON = {
+  seuilTravauxDerogatoire: 0.1, // CLAUDE.md : « travaux ≥ 10 % » (HCSF)
+  solidite: { solide: 20_000, correct: 0, horizonAns: 10 }, // CLAUDE.md : indice de solidité
+  rendementPlacementDefaut: 0.04, // cas-de-test.md : placement à 4 %/an
+  arrondis: { capacite: 500, prix: 1000, mensualite: 1 }, // CLAUDE.md : arrondis à l'affichage
+} as const;
 
 export const baremes = {
-  tauxEndettementMax: brut.endettement.taux_max.valeur,
-  dureeMaxAns: brut.duree.max_ans.valeur,
-  dureeMaxDerogatoireAns: brut.duree.max_ans_derogatoire.valeur,
-  seuilTravauxDerogatoire: brut.duree.seuil_travaux_derogatoire.valeur,
+  tauxEndettementMax: brut.credit.taux_endettement_max.valeur,
+  dureeMaxAns: brut.credit.duree_max_ans.valeur,
+  dureeMaxDerogatoireAns: brut.credit.duree_max_ans.exception.valeur,
+  seuilTravauxDerogatoire: MANQUANTS_DANS_LE_JSON.seuilTravauxDerogatoire,
   grilleTaux,
-  tauxAssuranceAnnuel: brut.assurance_emprunteur.taux_annuel.valeur,
-  tauxGarantie: brut.garantie.taux.valeur,
+  tauxAssuranceAnnuel: brut.credit.taux_assurance_annuel.valeur,
+  tauxGarantie: brut.credit.taux_garantie.valeur,
   fraisNotaire: {
     ancien: brut.frais_notaire.ancien.valeur,
     neuf: brut.frais_notaire.neuf.valeur,
   } satisfies Record<TypeBien, number>,
-  apportConseillePct: brut.apport.conseille_pct.valeur,
+  apportConseillePct: brut.apport_conseille_pct.valeur,
   scenarios: {
     pessimiste: scenario("pessimiste"),
     central: scenario("central"),
     optimiste: scenario("optimiste"),
   } satisfies Record<NomScenario, Scenario>,
   stress: {
-    vacanceMoisSupplementaires: st.vacance_mois_supplementaires,
+    vacanceMoisSupplementaires: st.vacance_supplementaire_mois,
     hausseTaxeFonciere: st.hausse_taxe_fonciere,
-    travauxMontant: st.travaux_montant,
-    travauxAnnee: st.travaux_annee,
+    travauxMontant: st.travaux_imprevus.montant,
+    travauxAnnee: st.travaux_imprevus.annee,
     baissePrix: st.baisse_prix,
   } satisfies ParametresStress,
-  solidite: {
-    solide: so.seuil_solide,
-    correct: so.seuil_correct,
-    horizonAns: so.horizon_ans,
-  } satisfies SeuilsSolidite,
-  rendementPlacementDefaut: brut.placement.rendement_defaut.valeur,
-  arrondis: brut.arrondis.valeur,
+  solidite: MANQUANTS_DANS_LE_JSON.solidite satisfies SeuilsSolidite,
+  rendementPlacementDefaut: MANQUANTS_DANS_LE_JSON.rendementPlacementDefaut,
+  arrondis: MANQUANTS_DANS_LE_JSON.arrondis,
 } as const;
 
 export type Baremes = typeof baremes;

@@ -1,0 +1,123 @@
+{
+  "_pourquoi": "DVF ne couvre pas le Bas-Rhin (67), le Haut-Rhin (68) ni la Moselle (57) : ces départements relèvent du livre foncier. Aucune base publique ouverte ne donne les ventes commune par commune. La source de référence est la publication des notaires (Notaires Alsace Moselle / Notaires de France), qui donne des prix médians par département et pour les principales villes ou secteurs.",
+  "regles_d_usage": {
+    "mode": "Repère indicatif présenté comme une hypothèse, sans partenariat avec les notaires.",
+    "ce_qu_on_reprend": "Uniquement les chiffres de synthèse publiés (médiane du département et des villes ou secteurs cités). Jamais un tableau complet, jamais le PDF ni ses graphiques, pas de fichier téléchargeable de ces chiffres.",
+    "affichage_obligatoire": "À côté de chaque chiffre : « Hypothèse : repère indicatif tiré des publications des notaires (Source : Notaires de France – Notaires Alsace Moselle, [période]). Ce n'est pas le prix des ventes de ta commune. »",
+    "modifiable": "Le prix de référence est pré-rempli mais l'utilisateur peut le remplacer par le sien (ex. ventes récentes données par un agent ou un notaire). Le verdict se recalcule.",
+    "conditions_des_notaires": "Les publications indiquent : « Tous droits réservés – Citations autorisées sous réserve de mentionner la source : Notaires de France ». Le mode ci-dessus reste dans ce cadre de citation courte et sourcée.",
+    "plus_tard": "Si le site prend de l'ampleur ou devient payant, demander une autorisation ou un partenariat aux chambres des notaires (https://cir-colmar-metz.notaires.fr/).",
+    "interdits": "Ne pas aspirer les estimations des portails privés (SeLoger, MeilleursAgents, etc.) : licences non ouvertes."
+  },
+  "repli_pour_une_commune": [
+    "1. La commune a son propre chiffre publié → l'utiliser.",
+    "2. Sinon, le secteur ou l'intercommunalité publiée qui la contient (ex. Eurométropole de Strasbourg).",
+    "3. Sinon, la médiane du département.",
+    "Toujours afficher le niveau utilisé et un badge « Repère moins précis » aux niveaux 2 et 3."
+  ],
+  "mise_a_jour": {
+    "bas_rhin": "Note trimestrielle « CID light » de la Chambre des notaires du Bas-Rhin : https://chambre-bas-rhin.notaires.fr/",
+    "alsace_moselle": "Dossier de presse des Notaires Alsace Moselle (environ deux fois par an, couvre 67, 68 et 57) : https://cir-colmar-metz.notaires.fr/",
+    "frequence": "Vérifier chaque trimestre ; remplacer les valeurs et la période."
+  },
+  "zones": [
+    {
+      "code": "67",
+      "nom": "Bas-Rhin",
+      "niveau": "departement",
+      "appartement_ancien_m2": 2800,
+      "evolution_1_an": 0.016,
+      "prix_median_appartement_ancien": 170500,
+      "surface_mediane_m2": 67,
+      "appartement_neuf_m2": 4120,
+      "periode": "1er janvier au 31 décembre 2025",
+      "source": "Notaires de France – Chambre des notaires du Bas-Rhin, CID light 2025 T4",
+      "url": "https://chambre-bas-rhin.notaires.fr/storage/file_manager_files/2026/04/cid-light67-2025t4.pdf",
+      "verifie_le": "2026-12-11"
+    },
+    {
+      "code": "67482",
+      "nom": "Strasbourg",
+      "niveau": "commune",
+      "parent": "EMS",
+      "appartement_ancien_m2": 3390,
+      "evolution_1_an": 0.007,
+      "prix_median_appartement_ancien": 185000,
+      "surface_mediane_m2": 63,
+      "appartement_neuf_m2": 5730,
+      "periode": "1er janvier au 31 décembre 2025",
+      "source": "Notaires de France – Chambre des notaires du Bas-Rhin, CID light 2025 T4",
+      "url": "https://chambre-bas-rhin.notaires.fr/storage/file_manager_files/2026/04/cid-light67-2025t4.pdf",
+      "verifie_le": "2026-12-11"
+    },
+    {
+      "code": "EMS",
+      "nom": "Eurométropole de Strasbourg (ex-CUS)",
+      "niveau": "intercommunalite",
+      "parent": "67",
+      "appartement_ancien_m2": 2730,
+      "evolution_1_an": 0.003,
+      "prix_median_appartement_ancien": 176000,
+      "surface_mediane_m2": 68,
+      "periode": "1er janvier au 31 décembre 2025",
+      "source": "Notaires de France – Chambre des notaires du Bas-Rhin, CID light 2025 T4",
+      "url": "https://chambre-bas-rhin.notaires.fr/storage/file_manager_files/2026/04/cid-light67-2025t4.pdf",
+      "note": "Associer les codes INSEE des 33 communes membres dans le script d'agrégation.",
+      "verifie_le": "2026-12-11"
+    },
+    {
+      "code": "68224",
+      "nom": "Mulhouse",
+      "niveau": "commune",
+      "parent": "68",
+      "appartement_ancien_m2": 1390,
+      "evolution_1_an": -0.036,
+      "periode": "année 2024",
+      "source": "Notaires Alsace Moselle, dossier de presse « Les marchés immobiliers », mars 2025",
+      "url": "https://cir-colmar-metz.notaires.fr/storage/file_manager_files/news/alsace-moselle-mars-2025.pdf",
+      "a_actualiser": true,
+      "verifie_le": "2026-12-11"
+    },
+    {
+      "code": "68",
+      "nom": "Haut-Rhin",
+      "niveau": "departement",
+      "appartement_ancien_m2": null,
+      "a_completer": "Reprendre la médiane départementale de la dernière publication des Notaires Alsace Moselle.",
+      "url": "https://cir-colmar-metz.notaires.fr/"
+    },
+    {
+      "code": "68066",
+      "nom": "Colmar",
+      "niveau": "commune",
+      "parent": "68",
+      "appartement_ancien_m2": null,
+      "a_completer": "Reprendre la médiane de Colmar dans la dernière publication des Notaires Alsace Moselle (Colmar y figure parmi les villes suivies).",
+      "url": "https://cir-colmar-metz.notaires.fr/"
+    },
+    {
+      "code": "57",
+      "nom": "Moselle",
+      "niveau": "departement",
+      "appartement_ancien_m2": null,
+      "a_completer": "Reprendre la médiane départementale de la dernière publication des Notaires Alsace Moselle.",
+      "url": "https://cir-colmar-metz.notaires.fr/"
+    },
+    {
+      "code": "57463",
+      "nom": "Metz",
+      "niveau": "commune",
+      "parent": "57",
+      "appartement_ancien_m2": null,
+      "a_completer": "Reprendre la médiane de Metz dans la dernière publication des Notaires Alsace Moselle.",
+      "url": "https://cir-colmar-metz.notaires.fr/"
+    }
+  ],
+  "loyers": {
+    "note": "Pas de trou ici : la carte des loyers couvre toute la France hors Mayotte, Alsace-Moselle comprise. Même source partout.",
+    "source": "« Carte des loyers » – indicateurs de loyers d'annonce par commune en 2025 (ministère du Logement, ANIL), charges comprises, biens non meublés",
+    "url": "https://www.data.gouv.fr/datasets/carte-des-loyers-indicateurs-de-loyers-dannonce-par-commune-en-2025",
+    "licence": "Non indiquée sur la page 2025 de data.gouv.fr (les millésimes précédents et les réutilisations citent la Licence Ouverte 2.0) : à vérifier.",
+    "a_verifier": true
+  }
+}

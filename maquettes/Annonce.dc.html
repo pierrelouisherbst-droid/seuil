@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Seuil · Analyse d'annonce</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0E13}
+a{color:#C8F031}a:hover{color:#E2FF7A}
+button{font-family:inherit;cursor:pointer}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes scan{0%{top:0}50%{top:calc(100% - 3px)}100%{top:0}}
+@keyframes slide{from{left:0}}
+.up{animation:up .55s cubic-bezier(.2,.7,.2,1) both}.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
+.scan{animation:scan 1.6s ease-in-out infinite}
+.mark{animation:slide 1.2s cubic-bezier(.2,.7,.2,1) .2s both}
+@media (prefers-reduced-motion:reduce){*{animation:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1600px; box-sizing: border-box; background: #0B0E13; color: #F3F2ED; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5; padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 18px">
+
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="Main.dc.html" aria-label="Retour à l'accueil" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #263040; color: #F3F2ED; text-decoration: none"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg></a>
+<span style="color: #A3ACB9; font-size: 14px">J'ai trouvé un bien</span>
+</div>
+
+<h1 style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; line-height: 1.08; letter-spacing: -1px; margin: 0">Colle l'annonce, on l'analyse</h1>
+
+<div style="position: relative; border-radius: 16px; overflow: hidden">
+<label for="txt" style="position: absolute; left: -9999px">Texte de l'annonce</label>
+<textarea id="txt" style="width: 100%; height: 150px; box-sizing: border-box; resize: none; background: #141922; border: 1px solid #263040; border-radius: 16px; color: #D6DAE0; font-family: Inter, sans-serif; font-size: 14px; line-height: 1.5; padding: 14px">Appartement T2 de 48 m², 2e étage avec ascenseur, centre-ville. Séjour lumineux, chambre, cuisine équipée. DPE : E. Charges de copropriété 70 €/mois, taxe foncière 820 €. Prix : 152 000 €.</textarea>
+<sc-if value="{{scanning}}" hint-placeholder-val="{{ false }}">
+<span class="scan" style="position: absolute; left: 0; right: 0; height: 3px; background: #C8F031; box-shadow: 0 0 18px 4px rgba(200,240,49,.45)"></span>
+</sc-if>
+</div>
+<button type="button" onClick="{{analyser}}" style="min-height: 52px; border: 0; border-radius: 999px; background: #C8F031; color: #0B0E13; font-weight: 600; font-size: 16px">{{btn}}</button>
+<div style="font-size: 12px; color: #A3ACB9; margin-top: -8px">On lit seulement le texte que tu colles, rien n'est récupéré sur les sites d'annonces ni conservé.</div>
+
+<sc-if value="{{done}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+
+<section class="up" style="background: #141922; border: 1px solid #263040; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="color: #A3ACB9; font-size: 14px">Verdict sur le prix</div>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; line-height: 1.1">Un peu au-dessus du marché</div>
+<div style="font-size: 14px; color: #A3ACB9">3 167 €/m² contre 3 050 €/m² en médiane des ventes du quartier, soit environ 5 600 € de marge de négociation.</div>
+<div style="position: relative; height: 34px">
+<div style="position: absolute; left: 0; right: 0; top: 12px; height: 10px; border-radius: 6px; background: #1F2733; display: flex; overflow: hidden"><span style="flex: 1; background: #3F5A1E"></span><span style="flex: 1; background: #6E8A2A"></span><span style="flex: 1; background: #8A5A3C"></span></div>
+<span class="mark" style="position: absolute; left: 58%; top: 4px; width: 4px; height: 26px; border-radius: 2px; background: #F3F2ED"></span>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #A3ACB9"><span>Bonne affaire</span><span>Au prix</span><span>Trop cher</span></div>
+<div style="font-size: 12px; color: #A3ACB9">Données d'exemple : la version réelle lit la base DVF de la commune.</div>
+</section>
+
+<section class="up d1" style="background: #141922; border: 1px solid #263040; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-weight: 600">Ce qu'on a lu dans l'annonce</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{champs}}" as="c" hint-placeholder-count="6">
+<div style="background: #11151C; border-radius: 12px; padding: 10px 12px"><div style="color: #A3ACB9; font-size: 12px">{{c.l}}</div><div style="font-weight: 600">{{c.v}}</div></div>
+</sc-for>
+</div>
+</section>
+
+<section class="up d2" style="background: #2A1A12; border: 1px solid #FF9466; border-radius: 20px; padding: 16px 18px; display: flex; gap: 12px">
+<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#FF9466" stroke-width="2" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px"><path d="M11 3 2 19h18L11 3Z"/><path d="M11 9v4M11 16h.01"/></svg>
+<div style="font-size: 14px"><div style="font-weight: 600; color: #FFB08F">DPE E : à surveiller</div><div style="color: #E6D3C8">Il ne pourra plus être loué à partir de 2034. Si tu veux le mettre en location, prévois des travaux d'isolation d'ici là.</div></div>
+</section>
+
+<section class="up d3" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="background: #141922; border: 1px solid #263040; border-radius: 16px; padding: 14px"><div style="color: #A3ACB9; font-size: 13px">Si tu y habites</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700">958 €<span style="font-size: 14px; color: #A3ACB9; font-weight: 500"> /mois</span></div><div style="color: #A3ACB9; font-size: 12px">prêt, assurance, charges et taxe foncière</div></div>
+<div style="background: #141922; border: 1px solid #263040; border-radius: 16px; padding: 14px"><div style="color: #A3ACB9; font-size: 13px">Si tu le loues</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; color: #C8F031">4,9 %</div><div style="color: #A3ACB9; font-size: 12px">brut, loyer estimé 620 € (carte des loyers)</div></div>
+</section>
+
+<div style="background: #141922; border: 1px solid #263040; border-radius: 16px; padding: 14px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px">
+<span>Dans ton budget de 155 000 €</span><span style="color: #0B0E13; background: #C8F031; border-radius: 999px; padding: 4px 12px; font-weight: 600; font-size: 13px">Oui</span>
+</div>
+
+<a href="Resultat.dc.html" style="display: block; text-align: center; background: #C8F031; color: #0B0E13; text-decoration: none; font-weight: 600; font-size: 16px; padding: 15px; border-radius: 999px">Simuler ce bien en détail</a>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1600}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { phase: 'scan' }; }
+  componentDidMount() { this.t = setTimeout(() => this.setState({ phase: 'done' }), 1800); }
+  componentWillUnmount() { clearTimeout(this.t); }
+  renderVals() {
+    const p = this.state.phase;
+    return {
+      scanning: p === 'scan', done: p === 'done',
+      btn: p === 'scan' ? 'Analyse en cours…' : 'Relancer l’analyse',
+      analyser: () => { clearTimeout(this.t); this.setState({ phase: 'scan' }); this.t = setTimeout(() => this.setState({ phase: 'done' }), 1800); },
+      champs: [
+        { l: 'Prix', v: '152 000 €' }, { l: 'Surface', v: '48 m²' },
+        { l: 'Prix au m²', v: '3 167 €' }, { l: 'DPE', v: 'E' },
+        { l: 'Charges', v: '70 € / mois' }, { l: 'Taxe foncière', v: '820 € / an' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

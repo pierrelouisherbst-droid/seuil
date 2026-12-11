@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Seuil · Préparer mon apport</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0E13}
+a{color:#C8F031}a:hover{color:#E2FF7A}
+input[type=range]{width:100%;accent-color:#C8F031;height:28px;margin:0}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes arc{from{stroke-dashoffset:302}}
+.up{animation:up .6s cubic-bezier(.2,.7,.2,1) both}.d1{animation-delay:.12s}.d2{animation-delay:.24s}
+.arc{animation:arc 1.4s cubic-bezier(.2,.7,.2,1) .3s both}
+@media (prefers-reduced-motion:reduce){*{animation:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1700px; box-sizing: border-box; background: #0B0E13; color: #F3F2ED; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5; padding: 20px 20px 32px; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="Main.dc.html" aria-label="Retour à l'accueil" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #263040; color: #F3F2ED; text-decoration: none"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg></a>
+<span style="color: #A3ACB9; font-size: 14px">Étape 1 sur 3</span>
+</div>
+
+<h1 class="up" style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; line-height: 1.08; letter-spacing: -1px; margin: 0">Je prépare mon apport</h1>
+
+<section class="up d1" style="background: #141922; border: 1px solid #263040; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><label for="prix" style="color: #A3ACB9; font-size: 14px">Prix du bien visé</label><span style="font-weight: 600">{{prixTxt}} €</span></div>
+<input id="prix" type="range" min="80000" max="350000" step="5000" value="{{prix}}" onChange="{{setPrix}}">
+</div>
+<div>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><label for="deja" style="color: #A3ACB9; font-size: 14px">Déjà mis de côté</label><span style="font-weight: 600">{{dejaTxt}} €</span></div>
+<input id="deja" type="range" min="0" max="40000" step="500" value="{{deja}}" onChange="{{setDeja}}">
+</div>
+<div>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><label for="mois" style="color: #A3ACB9; font-size: 14px">Épargne par mois</label><span style="font-weight: 600">{{mensTxt}} €</span></div>
+<input id="mois" type="range" min="50" max="1200" step="25" value="{{mens}}" onChange="{{setMens}}">
+</div>
+<div style="border-top: 1px solid #263040; padding-top: 16px; display: flex; flex-direction: column; gap: 4px">
+<span style="color: #A3ACB9; font-size: 14px">Apport conseillé : 10 % du prix, pour couvrir les frais de notaire et la garantie</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700">{{cibleTxt}} €</span>
+</div>
+<div style="background: #C8F031; color: #0B0E13; border-radius: 14px; padding: 16px">
+<div style="font-size: 14px; font-weight: 500">Tu y es dans</div>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700; letter-spacing: -1px; line-height: 1.1">{{delai}}</div>
+<div style="font-size: 14px">{{quand}}</div>
+</div>
+</section>
+
+<section class="up d2" style="background: #141922; border: 1px solid #263040; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 18px">
+<svg width="110" height="110" viewBox="0 0 110 110" role="img" aria-label="Score banque : 64 sur 100">
+<circle cx="55" cy="55" r="48" fill="none" stroke="#1F2733" stroke-width="10"/>
+<circle class="arc" cx="55" cy="55" r="48" fill="none" stroke="#C8F031" stroke-width="10" stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="109" transform="rotate(-90 55 55)"/>
+<text x="55" y="62" text-anchor="middle" fill="#F3F2ED" font-family="Space Grotesk, sans-serif" font-size="30" font-weight="700">64</text>
+</svg>
+<div>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Score banque</div>
+<div style="color: #A3ACB9; font-size: 14px">Comment un banquier verrait ton dossier aujourd'hui</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{criteres}}" as="c" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 14px"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{c.col}}; flex-shrink: 0"></span><span style="flex: 1">{{c.t}}</span><span style="color: #A3ACB9">{{c.s}}</span></div>
+</sc-for>
+</div>
+<div style="border-top: 1px solid #263040; padding-top: 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-weight: 600">Pour gagner des points</div>
+<sc-for list="{{conseils}}" as="k" hint-placeholder-count="3">
+<div style="display: flex; gap: 10px; font-size: 14px"><span style="color: #C8F031; font-weight: 600; min-width: 46px">{{k.p}}</span><span style="color: #D6DAE0">{{k.t}}</span></div>
+</sc-for>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Le parcours d'achat</div>
+<sc-for list="{{etapes}}" as="s" hint-placeholder-count="4">
+<div style="display: flex; gap: 14px">
+<div style="display: flex; flex-direction: column; align-items: center"><span style="width: 28px; height: 28px; border-radius: 50%; border: 2px solid #C8F031; color: #C8F031; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{s.n}}</span><span style="width: 2px; flex: 1; background: #263040; margin-top: 4px"></span></div>
+<div style="padding-bottom: 12px"><div style="font-weight: 600">{{s.t}}</div><div style="color: #A3ACB9; font-size: 14px">{{s.d}}</div></div>
+</div>
+</sc-for>
+</section>
+
+<a href="Simulateur.dc.html" style="display: block; text-align: center; background: #C8F031; color: #0B0E13; text-decoration: none; font-weight: 600; font-size: 16px; padding: 16px; border-radius: 999px">Passer à la simulation</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { prix: 160000, deja: 4000, mens: 300 }; }
+  renderVals() {
+    const { prix, deja, mens } = this.state;
+    const f = (n) => Math.round(n).toLocaleString('fr-FR');
+    const cible = prix * 0.10;
+    const reste = Math.max(0, cible - deja);
+    const m = Math.ceil(reste / mens);
+    const ans = Math.floor(m / 12), r = m % 12;
+    let delai = 'C’est déjà bon';
+    if (m > 0) delai = (ans ? ans + (ans > 1 ? ' ans' : ' an') : '') + (ans && r ? ' et ' : '') + (r ? r + ' mois' : '');
+    const d = new Date(2026, 11, 1); d.setMonth(d.getMonth() + m);
+    const quand = m > 0 ? 'Apport atteint vers ' + d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) : 'Ton apport couvre déjà les frais';
+    return {
+      prix, deja, mens,
+      prixTxt: f(prix), dejaTxt: f(deja), mensTxt: f(mens), cibleTxt: f(cible), delai, quand,
+      setPrix: (e) => this.setState({ prix: +e.target.value }),
+      setDeja: (e) => this.setState({ deja: +e.target.value }),
+      setMens: (e) => this.setState({ mens: +e.target.value }),
+      criteres: [
+        { t: 'Comptes sans découvert', s: 'Bon', col: '#C8F031' },
+        { t: 'Épargne régulière', s: 'Depuis 4 mois', col: '#C8F031' },
+        { t: 'Stabilité du contrat', s: 'Alternance', col: '#FF9466' },
+        { t: 'Crédit en cours', s: '1 crédit conso', col: '#FF9466' }
+      ],
+      conseils: [
+        { p: '+12', t: "Épargner chaque mois pendant 6 mois d'affilée" },
+        { p: '+10', t: "Décrocher un CDI ou passer la période d'essai" },
+        { p: '+6', t: 'Solder le crédit conso avant la demande' }
+      ],
+      etapes: [
+        { n: '1', t: "L'offre d'achat", d: 'Tu proposes un prix, le vendeur accepte ou négocie.' },
+        { n: '2', t: 'Le compromis', d: 'Tu as 10 jours pour te rétracter sans frais.' },
+        { n: '3', t: "L'offre de prêt", d: 'La banque t’envoie l’offre, 10 jours de réflexion avant de signer.' },
+        { n: '4', t: "L'acte chez le notaire", d: 'Tu signes et tu récupères les clés, en général 3 mois après le compromis.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
