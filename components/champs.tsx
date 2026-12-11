@@ -2,8 +2,6 @@
 
 import { useId } from "react";
 
-const nombre = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
-
 /** Curseur avec son libellé et sa valeur, vrai <input type="range"> + <label>. */
 export function Curseur({
   libelle,
@@ -13,6 +11,7 @@ export function Curseur({
   pas,
   onChange,
   suffixe = " €",
+  decimales = 0,
 }: {
   libelle: string;
   valeur: number;
@@ -21,8 +20,10 @@ export function Curseur({
   pas: number;
   onChange: (v: number) => void;
   suffixe?: string;
+  decimales?: number;
 }) {
   const id = useId();
+  const affiche = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
@@ -30,7 +31,7 @@ export function Curseur({
           {libelle}
         </label>
         <output htmlFor={id} className="font-semibold tabular-nums">
-          {nombre.format(valeur)}
+          {affiche.format(valeur)}
           {suffixe}
         </output>
       </div>

@@ -1,76 +1,27 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import { useInView } from "framer-motion";
 import Link from "next/link";
+import { useEtatSimulation } from "@/components/etat";
 import { Choix, Curseur } from "@/components/champs";
 import { NombreAnime } from "@/components/motion";
 import { BoutonLien, Mention, Retour } from "@/components/ui";
-import {
-  arrondirCapacite,
-  arrondirMensualite,
-  arrondirPrix,
-  baremes,
-  capaciteEmprunt,
-  formatPourcent,
-  prixBienPossible,
-  tauxPourProfil,
-  type Profil,
-  type TypeBien,
-} from "@/lib/calcul";
+import { arrondirCapacite, arrondirMensualite, arrondirPrix, baremes, formatPourcent } from "@/lib/calcul";
+import { BORNES } from "@/lib/partage/etat";
+import { simuler } from "@/lib/partage/simulation";
 
-type Objectif = "rp" | "loc";
 const DUREES = [15, 20, 25] as const;
 
-/** Une seule fonction de calcul, pure : l'écran ne fait qu'afficher ce qu'elle renvoie. */
-function calculer(s: {
-  duo: boolean;
-  rev: number;
-  rev2: number;
-  cred: number;
-  app: number;
-  duree: number;
-  profil: Profil;
-  bien: TypeBien;
-}) {
-  const tauxAnnuel = tauxPourProfil(s.profil, s.duree);
-  const credit = capaciteEmprunt({
-    revenusNetsMensuels: s.rev + (s.duo ? s.rev2 : 0),
-    creditsEnCours: s.cred,
-    tauxAnnuel,
-    dureeAns: s.duree,
-    tauxAssuranceAnnuel: baremes.tauxAssuranceAnnuel,
-    tauxEndettementMax: baremes.tauxEndettementMax,
-  });
-  const prix = prixBienPossible({
-    capital: credit.capital,
-    apport: s.app,
-    tauxGarantie: baremes.tauxGarantie,
-    fraisNotaire: baremes.fraisNotaire[s.bien],
-  });
-  return { tauxAnnuel, credit, prix };
-}
-
 export default function Simulateur() {
-  const [obj, setObj] = useState<Objectif>("rp");
-  const [duo, setDuo] = useState(false);
-  const [rev, setRev] = useState(2400);
-  const [rev2, setRev2] = useState(2000);
-  const [cred, setCred] = useState(0);
-  const [app, setApp] = useState(15_000);
-  const [duree, setDuree] = useState<number>(25);
-  const [profil, setProfil] = useState<Profil>("moyen");
-  const [bien, setBien] = useState<TypeBien>("ancien");
-  const [primo, setPrimo] = useState(true);
+  const { etat, maj, requete } = useEtatSimulation();
+  const { objectif: obj, duo, revenus: rev, revenus2: rev2, credits: cred, apport: app, duree, profil, bien, primo } = etat;
 
-  const r = useMemo(
-    () => calculer({ duo, rev, rev2, cred, app, duree, profil, bien }),
-    [duo, rev, rev2, cred, app, duree, profil, bien],
-  );
+  const r = useMemo(() => simuler(etat), [etat]);
   const capacite = arrondirCapacite(r.credit.capital);
   const prix = arrondirPrix(r.prix.prix);
-  const mensualite = arrondirMensualite(r.credit.mensualiteHorsAssurance + r.credit.assuranceMensuelle);
-  const rienAEmprunter = r.credit.mensualiteMax === 0;
+  const mensualite = arrondirMensualite(r.mensualite);
+  const rienAEmprunter = r.rienAEmprunter;
 
   // Sur mobile, le résultat complet est en bas : une barre collée en bas de l'écran
   // le montre en direct tant que la carte n'est pas visible.
@@ -91,7 +42,7 @@ export default function Simulateur() {
           <Choix
             libelle="Ton projet"
             valeur={obj}
-            onChange={setObj}
+            onChange={(v) => maj({ objectif: v })}
             options={[
               { valeur: "rp", libelle: "Y habiter" },
               { valeur: "loc", libelle: "Le louer" },
@@ -100,7 +51,7 @@ export default function Simulateur() {
           <Choix
             libelle="J'achète"
             valeur={duo}
-            onChange={setDuo}
+            onChange={(v) => maj({ duo: v })}
             options={[
               { valeur: false, libelle: "Seul" },
               { valeur: true, libelle: "À deux" },
@@ -108,16 +59,16 @@ export default function Simulateur() {
           />
 
           <section className="flex flex-col gap-3.5 rounded-[20px] border border-border bg-surface p-[18px]">
-            <Curseur libelle="Tes revenus nets par mois" valeur={rev} min={1200} max={6000} pas={50} onChange={setRev} />
+            <Curseur libelle="Tes revenus nets par mois" valeur={rev} {...BORNES.revenus} onChange={(v) => maj({ revenus: v })} />
             {duo && (
               <div>
-                <Curseur libelle="Revenus du co-emprunteur" valeur={rev2} min={0} max={6000} pas={50} onChange={setRev2} />
+                <Curseur libelle="Revenus du co-emprunteur" valeur={rev2} {...BORNES.revenus2} onChange={(v) => maj({ revenus2: v })} />
                 <p className="mt-1 text-[13px] text-muted">Répartition de l&apos;apport et des parts : on la règle sur l&apos;écran résultat.</p>
               </div>
             )}
-            <Curseur libelle="Crédits en cours par mois" valeur={cred} min={0} max={800} pas={10} onChange={setCred} />
+            <Curseur libelle="Crédits en cours par mois" valeur={cred} {...BORNES.credits} onChange={(v) => maj({ credits: v })} />
             <div>
-              <Curseur libelle="Ton apport" valeur={app} min={0} max={80_000} pas={1000} onChange={setApp} />
+              <Curseur libelle="Ton apport" valeur={app} {...BORNES.apport} onChange={(v) => maj({ apport: v })} />
               <Link href="/apport/" className="text-[13px] text-accent hover:text-accent-hover">
                 Pas encore d&apos;apport ? Calcule combien épargner
               </Link>
@@ -127,7 +78,7 @@ export default function Simulateur() {
           <Choix
             libelle="Durée du prêt"
             valeur={duree}
-            onChange={setDuree}
+            onChange={(v) => maj({ duree: v })}
             options={DUREES.map((d) => ({ valeur: d, libelle: `${d} ans` }))}
           />
 
@@ -135,7 +86,7 @@ export default function Simulateur() {
             <Choix
               libelle="Ton profil emprunteur"
               valeur={profil}
-              onChange={setProfil}
+              onChange={(v) => maj({ profil: v })}
               options={[
                 { valeur: "excellent", libelle: "Excellent" },
                 { valeur: "moyen", libelle: "Moyen" },
@@ -151,7 +102,7 @@ export default function Simulateur() {
           <Choix
             libelle="Type de bien"
             valeur={bien}
-            onChange={setBien}
+            onChange={(v) => maj({ bien: v })}
             options={[
               { valeur: "ancien", libelle: "Ancien" },
               { valeur: "neuf", libelle: "Neuf" },
@@ -159,7 +110,7 @@ export default function Simulateur() {
           />
 
           <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-            <input type="checkbox" checked={primo} onChange={() => setPrimo(!primo)} className="size-[22px] shrink-0 accent-accent" />
+            <input type="checkbox" checked={primo} onChange={() => maj({ primo: !primo })} className="size-[22px] shrink-0 accent-accent" />
             Je n&apos;ai jamais été propriétaire de ma résidence principale
           </label>
         </form>
@@ -202,7 +153,7 @@ export default function Simulateur() {
               </p>
             )}
 
-            <BoutonLien href="/resultat/" className="mt-1 w-full text-base">
+            <BoutonLien href={`/resultat/${requete}`} className="mt-1 w-full text-base">
               Voir mon résultat complet
             </BoutonLien>
             <Mention className="mt-1" />

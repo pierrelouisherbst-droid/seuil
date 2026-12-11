@@ -1,0 +1,282 @@
+"use client";
+
+import { useMemo } from "react";
+import { useEtatSimulation } from "@/components/etat";
+import { Curseur } from "@/components/champs";
+import { Apparition, NombreAnime } from "@/components/motion";
+import { BoutonLien, Carte, Mention, Retour } from "@/components/ui";
+import {
+  arrondirCapacite,
+  arrondirMensualite,
+  arrondirPrix,
+  baremes,
+  capitalRestantDu,
+  formatEuros,
+  formatPourcent,
+  projectionLocative,
+} from "@/lib/calcul";
+import { BORNES } from "@/lib/partage/etat";
+import { projetLocatif, simuler } from "@/lib/partage/simulation";
+
+const centaine = (v: number) => Math.round(v / 100) * 100;
+const pct = (v: number, d = 1) =>
+  new Intl.NumberFormat("fr-FR", { style: "percent", minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+
+/** « Tout le territoire. » → « tout le territoire » : seule la première lettre passe en minuscule. */
+const phrase = (t: string) => (t.charAt(0).toLowerCase() + t.slice(1)).replace(/\.$/, "");
+
+/** Horizon de revente montré dans « achat à deux » (années, scénario central). */
+const HORIZON_REVENTE = 5;
+
+export default function Resultat() {
+  const { etat, maj, requete } = useEtatSimulation();
+  const s = useMemo(() => simuler(etat), [etat]);
+  const projet = useMemo(() => projetLocatif(etat, s), [etat, s]);
+  const central = useMemo(() => projectionLocative(projet, baremes.scenarios.central), [projet]);
+
+  const prix = arrondirPrix(s.prix.prix);
+  const capacite = arrondirCapacite(s.credit.capital);
+  const revenusFoyer = etat.revenus + (etat.duo ? etat.revenus2 : 0);
+  const loc = etat.objectif === "loc";
+
+  // Achat à deux : valeur nette du bien (valeur − capital restant dû) dans HORIZON_REVENTE ans, scénario central.
+  const valeurRevente = prix * (1 + baremes.scenarios.central.croissancePrixAnnuelle) ** HORIZON_REVENTE;
+  const valeurNetteRevente = valeurRevente - capitalRestantDu(s.pret, HORIZON_REVENTE * 12);
+
+  return (
+    <div className="mx-auto w-full max-w-[1100px] px-5 pt-5 pb-8 md:px-8 lg:pt-8">
+      <div className="flex items-center gap-3">
+        <Retour href={`/simulateur/${requete}`} libelle="Modifier ma situation" />
+        <span className="text-sm text-muted">Étape 3 sur 3 · ton résultat</span>
+      </div>
+
+      <Apparition className="mt-[18px]">
+        <h1 className="text-[15px] font-normal text-muted">Tu peux acheter un bien jusqu&apos;à</h1>
+        <p className="font-display text-[52px] leading-[1.05] font-bold tracking-[-1.5px] text-accent lg:text-[72px]">
+          <NombreAnime valeur={prix} pas={500} />
+        </p>
+        <p className="mt-1 text-sm text-muted">
+          {etat.bien === "ancien" ? "Ancien" : "Neuf"} · {etat.duree} ans à {formatPourcent(s.tauxAnnuel)} · {formatEuros(revenusFoyer)} nets/mois
+          {etat.duo ? " à deux" : ""} · {formatEuros(etat.apport)} d&apos;apport
+        </p>
+      </Apparition>
+
+      {s.rienAEmprunter && (
+        <p className="mt-[18px] rounded-2xl border border-data-orange p-4 text-sm">
+          Avec {formatEuros(etat.credits)} de crédits par mois, la banque ne peut rien te prêter de plus : la règle des{" "}
+          {pct(baremes.tauxEndettementMax, 0)} est déjà atteinte. Ton budget se limite à ton apport. Rembourse un crédit en
+          cours ou ajoute des revenus, puis relance la simulation.
+        </p>
+      )}
+
+      <div className="mt-[18px] grid gap-[18px] lg:grid-cols-2 lg:items-start lg:gap-8">
+        <div className="flex flex-col gap-[18px]">
+          <Apparition delai={0.15}>
+            <Carte className="flex flex-col gap-3">
+              <h2 className="font-semibold">D&apos;où vient ce budget</h2>
+              <div className="flex h-3.5 gap-0.5 overflow-hidden rounded-lg" aria-hidden="true">
+                <div className="bg-accent" style={{ flex: s.credit.capital }} />
+                <div className="bg-data-blue" style={{ flex: etat.apport }} />
+              </div>
+              <dl className="flex flex-col gap-1.5 text-sm">
+                <Ligne puce="bg-accent" l="Prêt bancaire" v={formatEuros(capacite)} />
+                <Ligne puce="bg-data-blue" l="Ton apport" v={formatEuros(etat.apport)} />
+                <Ligne
+                  alerte
+                  l={`Frais de notaire (≈ ${pct(baremes.fraisNotaire[etat.bien])})`}
+                  v={`− ${formatEuros(centaine(s.prix.fraisNotaire))}`}
+                />
+                <Ligne alerte l="Garantie du prêt" v={`− ${formatEuros(centaine(s.prix.garantie))}`} />
+              </dl>
+              <div className="grid grid-cols-2 gap-2.5 border-t border-border pt-3">
+                <div>
+                  <p className="text-[13px] text-muted">Mensualité</p>
+                  <p className="font-display text-[22px] font-bold tabular-nums">{formatEuros(arrondirMensualite(s.mensualite))}</p>
+                  <p className="text-xs text-muted">dont {formatEuros(arrondirMensualite(s.credit.assuranceMensuelle))} d&apos;assurance</p>
+                </div>
+                <div>
+                  <p className="text-[13px] text-muted">Coût total du crédit</p>
+                  <p className="font-display text-[22px] font-bold tabular-nums">{formatEuros(centaine(s.coutCredit))}</p>
+                  <p className="text-xs text-muted">intérêts et assurance</p>
+                </div>
+              </div>
+              {!s.rienAEmprunter && (
+                <p className="border-t border-border pt-3 text-[13px] text-muted">
+                  Taux total du crédit (TAEG, assurance et garantie comprises) :{" "}
+                  <span className="text-text tabular-nums">{pct(s.usure.taeg, 2)}</span>
+                  {s.usure.seuil !== null && (
+                    <>
+                      {" "}
+                      · plafond légal (taux d&apos;usure, {baremes.periodeUsure}) : {pct(s.usure.seuil, 2)}
+                    </>
+                  )}
+                </p>
+              )}
+            </Carte>
+          </Apparition>
+
+          {s.usure.depasse && (
+            <section role="alert" className="flex gap-3 rounded-2xl border border-data-orange bg-surface p-4 text-sm">
+              <IconeAlerte />
+              <div>
+                <p className="font-semibold text-data-orange">Ton taux total dépasse le taux d&apos;usure</p>
+                <p className="mt-1">
+                  {pct(s.usure.taeg, 2)} au lieu de {pct(s.usure.seuil ?? 0, 2)} maximum : la banque n&apos;a pas le droit de te
+                  prêter à ces conditions. Pour passer sous le plafond, fais baisser l&apos;assurance (tu peux en choisir une autre
+                  que celle de la banque), négocie le taux ou raccourcis la durée.
+                </p>
+              </div>
+            </section>
+          )}
+
+          {etat.primo && etat.objectif === "rp" && (
+            <Apparition delai={0.3}>
+              <section className="flex gap-3 rounded-2xl border border-dashed border-border-strong px-4 py-3.5 text-sm">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" className="mt-0.5 shrink-0 stroke-accent" strokeWidth="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="9" />
+                  <path d="M11 10v5M11 7h.01" />
+                </svg>
+                <p>
+                  <span className="font-semibold">Prêt à taux zéro possible.</span>{" "}
+                  <span className="text-muted">
+                    Tu es primo-accédant. Dans le neuf : {phrase(baremes.ptz.neuf)}. Dans l&apos;ancien : {phrase(baremes.ptz.ancien)}. Il dépend aussi de ton revenu fiscal : on ne le calcule pas
+                    encore.
+                  </span>
+                </p>
+              </section>
+            </Apparition>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-[18px]">
+          <div role="group" aria-label="Ce que tu veux faire du bien" className="grid grid-cols-2 gap-1.5 rounded-full border border-border bg-surface p-[5px]">
+            {(
+              [
+                ["rp", "Y habiter"],
+                ["loc", "Le louer"],
+              ] as const
+            ).map(([id, l]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={etat.objectif === id}
+                onClick={() => maj({ objectif: id })}
+                className={`min-h-11 rounded-full text-sm font-semibold transition-colors duration-200 ${
+                  etat.objectif === id ? "bg-accent text-on-accent" : "text-text hover:bg-surface-2"
+                }`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+
+          {!loc && (
+            <Carte className="flex flex-col gap-2.5">
+              <h2 className="font-semibold">Acheter ou rester locataire ?</h2>
+              <p className="text-sm text-muted">
+                Ce comparatif arrive très vite : on valide d&apos;abord sa méthode de calcul pour qu&apos;il soit juste.
+              </p>
+            </Carte>
+          )}
+
+          {loc && (
+            <Carte className="flex flex-col gap-3.5">
+              <h2 className="font-semibold">Ton bien en location</h2>
+              <Curseur libelle="Loyer mensuel" {...BORNES.loyer} valeur={etat.loyer} onChange={(v) => maj({ loyer: v })} />
+              <Curseur libelle="Taxe foncière par an" {...BORNES.taxeFonciere} valeur={etat.taxeFonciere} onChange={(v) => maj({ taxeFonciere: v })} />
+              <Curseur libelle="Charges de copropriété par an" {...BORNES.copropriete} valeur={etat.copropriete} onChange={(v) => maj({ copropriete: v })} />
+              <Curseur libelle="Assurance propriétaire non occupant par an" {...BORNES.assurancePno} valeur={etat.assurancePno} onChange={(v) => maj({ assurancePno: v })} />
+              <p className="text-[13px] text-muted">Valeurs de départ d&apos;exemple : mets celles de ton bien.</p>
+              <div className="grid grid-cols-2 gap-2.5 border-t border-border pt-3">
+                <div>
+                  <p className="text-[13px] text-muted">Rendement brut</p>
+                  <p className="font-display text-[22px] font-bold tabular-nums">{pct(central.rendementBrut, 2)}</p>
+                </div>
+                <div>
+                  <p className="text-[13px] text-muted">{central.effortAnnuel >= 0 ? "Tu remets chaque mois" : "Le bien te rapporte"}</p>
+                  <p className={`font-display text-[22px] font-bold tabular-nums ${central.effortAnnuel >= 0 ? "text-data-orange" : "text-accent"}`}>
+                    {formatEuros(Math.abs(Math.round(central.effortAnnuel / 12)))}
+                  </p>
+                  <p className="text-xs text-muted">avant impôts, avec {baremes.scenarios.central.moisVacance} mois de vacance par an</p>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2.5 border-t border-border pt-3">
+                <h3 className="font-semibold">Trois façons de louer, trois fiscalités</h3>
+                {[
+                  { t: "Location vide", d: "Micro-foncier ou réel", v: `${pct(baremes.prelevementsSociaux.locationVide)} de prél. sociaux` },
+                  { t: "Meublé (LMNP)", d: "Amortissement, réintégré à la revente", v: `${pct(baremes.prelevementsSociaux.lmnp)} de prél. sociaux` },
+                  { t: "Bailleur privé", d: "Nouveau statut 2026 : neuf, ou ancien avec travaux", v: "Amortissement" },
+                ].map((g) => (
+                  <div key={g.t} className="flex justify-between gap-2.5 border-t border-border pt-2.5 text-sm first-of-type:border-0 first-of-type:pt-0">
+                    <div>
+                      <p className="font-semibold">{g.t}</p>
+                      <p className="text-[13px] text-muted">{g.d}</p>
+                    </div>
+                    <span className="text-right text-accent">{g.v}</span>
+                  </div>
+                ))}
+                <p className="text-[13px] text-muted">Le calcul de l&apos;impôt de chaque régime arrive bientôt. Tous les chiffres sont avant impôts.</p>
+              </div>
+              <BoutonLien href={`/projections/${requete}`} className="w-full">
+                Voir les rendements sur 1, 5 et 10 ans
+              </BoutonLien>
+            </Carte>
+          )}
+
+          <Carte className="flex flex-col gap-2">
+            <h2 className="font-semibold">Tu achètes à deux ?</h2>
+            {etat.duo ? (
+              <>
+                <Curseur libelle="Ta part du bien" {...BORNES.part} valeur={etat.part} suffixe=" %" onChange={(v) => maj({ part: v })} />
+                <p className="text-[13px] text-muted">L&apos;autre : {100 - etat.part} %</p>
+                <p className="text-sm">
+                  Si vous revendez dans {HORIZON_REVENTE} ans (prix +{pct(baremes.scenarios.central.croissancePrixAnnuelle)} par an), il
+                  reste {formatEuros(centaine(valeurNetteRevente))} une fois le prêt remboursé. Ta part :{" "}
+                  <span className="font-semibold text-accent">{formatEuros(centaine((valeurNetteRevente * etat.part) / 100))}</span>.
+                </p>
+                <p className="text-[13px] text-muted">Avant frais de revente et impôts éventuels.</p>
+              </>
+            ) : (
+              <p className="text-sm text-muted">
+                Choisis « À deux » dans{" "}
+                <a href={`/simulateur/${requete}`} className="text-accent hover:text-accent-hover">
+                  ta situation
+                </a>{" "}
+                : vos revenus s&apos;additionnent et tu règles ici la part de chacun.
+              </p>
+            )}
+          </Carte>
+
+          {!loc && (
+            <BoutonLien href={`/projections/${requete}`} variante="secondaire" className="w-full">
+              Et si tu le louais ? Projections et stress tests
+            </BoutonLien>
+          )}
+          <Mention />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Ligne({ l, v, puce, alerte = false }: { l: string; v: string; puce?: string; alerte?: boolean }) {
+  return (
+    <div className={`flex justify-between gap-3 ${alerte ? "text-data-orange" : ""}`}>
+      <dt>
+        {puce && <span className={`mr-2 inline-block size-[9px] rounded-full ${puce}`} aria-hidden="true" />}
+        {l}
+      </dt>
+      <dd className="tabular-nums">{v}</dd>
+    </div>
+  );
+}
+
+function IconeAlerte() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" className="mt-0.5 shrink-0 stroke-data-orange" strokeWidth="2" aria-hidden="true">
+      <path d="M11 3 2 19h18L11 3Z" />
+      <path d="M11 9v4M11 16h.01" />
+    </svg>
+  );
+}
