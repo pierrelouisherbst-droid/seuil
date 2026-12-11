@@ -6,6 +6,7 @@ import { Choix, Curseur } from "@/components/champs";
 import { Apparition, NombreAnime } from "@/components/motion";
 import { BoutonLien, Carte, Mention, Retour } from "@/components/ui";
 import { CarteCommunes } from "@/components/CarteCommunes";
+import { Partage } from "@/components/Partage";
 import {
   arrondirCapacite,
   arrondirMensualite,
@@ -373,6 +374,8 @@ export default function Resultat() {
             type={etat.typeCarte}
             onChange={maj}
           />
+
+          <Partage etat={etat} prix={prix} />
 
           {!loc && (
             <BoutonLien href={`/projections/${requete}`} variante="secondaire" className="w-full">

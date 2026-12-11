@@ -130,6 +130,10 @@ export const baremes = {
     },
   },
   scoreBanque: brut.score_banque as BaremeScore,
+  dossierBanque: {
+    pieces: brut.dossier_banque.pieces as string[],
+    pieceLocatif: brut.dossier_banque.piece_locatif,
+  },
   carte: {
     seuilsSurface: brut.carte.seuils_surface_m2 as [number, number],
     ventesMinClassement: brut.carte.ventes_min_classement,

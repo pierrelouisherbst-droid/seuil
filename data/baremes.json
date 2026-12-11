@@ -162,6 +162,24 @@
     ]
   },
 
+  "dossier_banque": {
+    "pieces": [
+      "Pièce d'identité en cours de validité",
+      "Justificatif de domicile de moins de 3 mois",
+      "3 derniers bulletins de salaire, plus celui de décembre de l'an dernier",
+      "2 derniers avis d'imposition",
+      "Contrat de travail ou attestation de l'employeur",
+      "3 derniers relevés de tous tes comptes",
+      "Justificatifs de l'apport (relevés d'épargne, donation éventuelle)",
+      "Tableaux d'amortissement des crédits en cours, s'il y en a",
+      "Compromis ou promesse de vente, dès qu'il est signé"
+    ],
+    "piece_locatif": "Estimation du loyer par une agence ou bail en cours",
+    "note": "Liste usuelle des banques pour une demande de prêt immobilier ; chaque banque peut en demander plus.",
+    "source": "Pratique bancaire courante (liste indicative, à adapter selon la banque)",
+    "verifie_le": "2026-12-11",
+    "a_verifier": false
+  },
   "carte": {
     "seuils_surface_m2": [40, 60],
     "ventes_min_classement": 20,

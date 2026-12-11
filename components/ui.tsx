@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export const MENTION_INDICATIVE = "Simulation indicative, ce n'est pas un conseil en investissement.";
+import { MENTION_INDICATIVE } from "@/lib/partage/mention";
+export { MENTION_INDICATIVE };
 
 export function Logo() {
   return (
