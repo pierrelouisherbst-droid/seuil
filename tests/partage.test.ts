@@ -27,6 +27,11 @@ describe("État dans l'adresse", () => {
       copropriete: 450,
       assurancePno: 120,
       part: 60,
+      tmi: 30,
+      regime: "lmnp",
+      mobilier: 7500,
+      enveloppe: "assurance-vie",
+      loyerActuel: 780,
     };
     const url = encoderEtat(e);
     expect(url.startsWith("?")).toBe(true);
@@ -44,6 +49,17 @@ describe("État dans l'adresse", () => {
     expect(e.objectif).toBe(ETAT_DEFAUT.objectif);
     expect(e.part).toBe(10);
     expect(e.loyer).toBe(ETAT_DEFAUT.loyer);
+    const f = decoderEtat("t=25&f=sci&e=livret&m=1000000");
+    expect(f.tmi).toBe(ETAT_DEFAUT.tmi);
+    expect(f.regime).toBe("avant");
+    expect(f.enveloppe).toBe("compte-titres");
+    expect(f.mobilier).toBe(20_000);
+  });
+
+  it("fiscalité : tranches et valeurs par défaut viennent des barèmes", () => {
+    expect(decoderEtat("t=41").tmi).toBe(41);
+    expect(ETAT_DEFAUT.mobilier).toBe(baremes.fiscalite.amortissement.mobilierDefaut);
+    expect(ETAT_DEFAUT.loyerActuel).toBe(baremes.loyerActuelDefaut);
   });
 
   it("accepte aussi un objet URLSearchParams (ce que donne le navigateur)", () => {

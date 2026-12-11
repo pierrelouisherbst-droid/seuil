@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useEtatSimulation } from "@/components/etat";
-import { Curseur } from "@/components/champs";
+import { Choix, Curseur } from "@/components/champs";
 import { Apparition, NombreAnime } from "@/components/motion";
 import { BoutonLien, Carte, Mention, Retour } from "@/components/ui";
 import {
@@ -10,12 +10,14 @@ import {
   arrondirMensualite,
   arrondirPrix,
   baremes,
+  acheterOuLouer,
   capitalRestantDu,
   formatEuros,
   formatPourcent,
+  projectionApresImpots,
   projectionLocative,
 } from "@/lib/calcul";
-import { BORNES } from "@/lib/partage/etat";
+import { BORNES, TRANCHES_PCT } from "@/lib/partage/etat";
 import { projetLocatif, simuler } from "@/lib/partage/simulation";
 
 const centaine = (v: number) => Math.round(v / 100) * 100;
@@ -35,6 +37,27 @@ export default function Resultat() {
   const central = useMemo(() => projectionLocative(projet, baremes.scenarios.central), [projet]);
 
   const prix = arrondirPrix(s.prix.prix);
+  const location = useMemo(
+    () =>
+      acheterOuLouer({
+        prix,
+        apport: etat.apport,
+        pret: s.pret,
+        chargesProprietaire: etat.taxeFonciere + etat.copropriete,
+        loyerActuel: etat.loyerActuel,
+        hausseLoyers: baremes.hausseLoyersDefaut,
+        croissancePrix: baremes.scenarios.central.croissancePrixAnnuelle,
+        rendementPlacement: baremes.rendementPlacementDefaut,
+      }),
+    [prix, etat.apport, s.pret, etat.taxeFonciere, etat.copropriete, etat.loyerActuel],
+  );
+  const regimes = useMemo(
+    () =>
+      (["vide", "lmnp"] as const).map((regime) =>
+        projectionApresImpots(projet, baremes.scenarios.central, { horizonAns: 10 }, { regime, tmi: etat.tmi / 100, mobilier: etat.mobilier }),
+      ),
+    [projet, etat.tmi, etat.mobilier],
+  );
   const capacite = arrondirCapacite(s.credit.capital);
   const revenusFoyer = etat.revenus + (etat.duo ? etat.revenus2 : 0);
   const loc = etat.objectif === "loc";
@@ -167,10 +190,29 @@ export default function Resultat() {
           </div>
 
           {!loc && (
-            <Carte className="flex flex-col gap-2.5">
+            <Carte className="flex flex-col gap-3">
               <h2 className="font-semibold">Acheter ou rester locataire ?</h2>
-              <p className="text-sm text-muted">
-                Ce comparatif arrive très vite : on valide d&apos;abord sa méthode de calcul pour qu&apos;il soit juste.
+              <Curseur libelle="Ton loyer actuel" {...BORNES.loyerActuel} valeur={etat.loyerActuel} onChange={(v) => maj({ loyerActuel: v })} />
+              {location.anneeBascule !== null ? (
+                <p className="text-[15px]">
+                  Acheter devient gagnant au bout d&apos;environ{" "}
+                  <span className="font-display text-[22px] font-bold text-accent tabular-nums">
+                    {location.anneeBascule} an{location.anneeBascule > 1 ? "s" : ""}
+                  </span>
+                  .
+                </p>
+              ) : (
+                <p className="text-[15px]">
+                  Avec ce loyer, <span className="font-semibold text-data-orange">rester locataire reste plus intéressant sur 30 ans</span>.
+                  Acheter se justifie ici pour d&apos;autres raisons (stabilité, liberté d&apos;aménager), pas pour l&apos;argent.
+                </p>
+              )}
+              <p className="text-[13px] text-muted">
+                On compare ce que tu possèdes dans chaque cas. Propriétaire : la valeur du bien (+{pct(baremes.scenarios.central.croissancePrixAnnuelle)} par
+                an) moins ce qu&apos;il reste à rembourser. Locataire : ton apport placé à {pct(baremes.rendementPlacementDefaut)}, plus chaque mois
+                la différence entre ce que coûterait l&apos;achat (mensualité, taxe foncière, copropriété) et ton loyer (+
+                {pct(baremes.hausseLoyersDefaut, 2)} par an). Avant impôts et frais de revente. Si tu revends avant, tu perds surtout les frais
+                d&apos;achat.
               </p>
             </Carte>
           )}
@@ -197,22 +239,57 @@ export default function Resultat() {
                 </div>
               </div>
 
-              <div className="flex flex-col gap-2.5 border-t border-border pt-3">
+              <div className="flex flex-col gap-3 border-t border-border pt-3">
                 <h3 className="font-semibold">Trois façons de louer, trois fiscalités</h3>
-                {[
-                  { t: "Location vide", d: "Micro-foncier ou réel", v: `${pct(baremes.prelevementsSociaux.locationVide)} de prél. sociaux` },
-                  { t: "Meublé (LMNP)", d: "Amortissement, réintégré à la revente", v: `${pct(baremes.prelevementsSociaux.lmnp)} de prél. sociaux` },
-                  { t: "Bailleur privé", d: "Nouveau statut 2026 : neuf, ou ancien avec travaux", v: "Amortissement" },
-                ].map((g) => (
-                  <div key={g.t} className="flex justify-between gap-2.5 border-t border-border pt-2.5 text-sm first-of-type:border-0 first-of-type:pt-0">
-                    <div>
-                      <p className="font-semibold">{g.t}</p>
-                      <p className="text-[13px] text-muted">{g.d}</p>
+                <Choix
+                  libelle="Ta tranche d'imposition (taux marginal)"
+                  options={TRANCHES_PCT.map((t) => ({ valeur: t, libelle: `${t} %` }))}
+                  valeur={etat.tmi}
+                  onChange={(v) => maj({ tmi: v })}
+                />
+                <p className="-mt-1 text-[13px] text-muted">
+                  C&apos;est le taux de ta dernière tranche, indiqué sur ton avis d&apos;impôt. Pas imposable : choisis 0 %.
+                </p>
+                <dl className="flex flex-col">
+                  {regimes.map((r) => (
+                    <div key={r.regime} className="flex justify-between gap-3 border-t border-border py-2.5 text-sm first:border-0 first:pt-0">
+                      <dt>
+                        <p className="font-semibold">{r.regime === "vide" ? "Location vide" : "Meublé (LMNP)"}</p>
+                        <p className="text-[13px] text-muted">
+                          {r.regime === "vide"
+                            ? r.option === "micro"
+                              ? "Micro-foncier, le plus avantageux ici"
+                              : "Réel, le plus avantageux ici"
+                            : r.option === "micro"
+                              ? "Micro-BIC, le plus avantageux ici"
+                              : "Réel avec amortissement, le plus avantageux ici"}
+                        </p>
+                        <p className="text-[13px] text-muted">
+                          {impotsTotal(r) >= 0 ? "Impôts sur 10 ans" : "Économie d'impôt sur 10 ans"} :{" "}
+                          {formatEuros(centaine(Math.abs(impotsTotal(r))))}
+                          {r.regime === "lmnp" ? ` · mobilier ${formatEuros(r.mobilier)}` : ""}
+                        </p>
+                      </dt>
+                      <dd className="shrink-0 text-right whitespace-nowrap">
+                        <p className="text-[13px] text-muted">gain à 10 ans</p>
+                        <p className={`font-display text-lg font-bold tabular-nums ${r.gainNet(10) >= 0 ? "text-accent" : "text-data-orange"}`}>
+                          {r.gainNet(10) >= 0 ? "+" : "−"}{formatEuros(centaine(Math.abs(r.gainNet(10))))}
+                        </p>
+                      </dd>
                     </div>
-                    <span className="text-right text-accent">{g.v}</span>
+                  ))}
+                  <div className="flex justify-between gap-3 border-t border-border py-2.5 text-sm">
+                    <dt>
+                      <p className="font-semibold">Bailleur privé</p>
+                      <p className="text-[13px] text-muted">Nouveau statut 2026 : neuf, ou ancien avec travaux</p>
+                    </dt>
+                    <dd className="text-right text-[13px] text-muted">Pas encore calculé : paramètres officiels en attente</dd>
                   </div>
-                ))}
-                <p className="text-[13px] text-muted">Le calcul de l&apos;impôt de chaque régime arrive bientôt. Tous les chiffres sont avant impôts.</p>
+                </dl>
+                <p className="text-[13px] text-muted">
+                  Scénario central, revente à 10 ans, impôt sur la plus-value compris. Le loyer meublé est supposé égal au loyer vide : en
+                  vrai il est souvent un peu plus haut. Détail année par année dans les projections.
+                </p>
               </div>
               <BoutonLien href={`/projections/${requete}`} className="w-full">
                 Voir les rendements sur 1, 5 et 10 ans
@@ -255,6 +332,10 @@ export default function Resultat() {
     </div>
   );
 }
+
+/** Impôts sur les loyers des 10 ans + impôt sur la plus-value à la revente (négatif = économie). */
+const impotsTotal = (r: ReturnType<typeof projectionApresImpots>) =>
+  r.annees.slice(1).reduce((t, a) => t + a.impot, 0) + r.annees[r.annees.length - 1].impotPlusValue;
 
 function Ligne({ l, v, puce, alerte = false }: { l: string; v: string; puce?: string; alerte?: boolean }) {
   return (

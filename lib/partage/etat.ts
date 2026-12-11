@@ -3,7 +3,10 @@
  * Rien n'est stocké ailleurs : le lien EST la sauvegarde.
  * Toute valeur reçue est contrôlée (bornes, listes) : un lien abîmé retombe sur les valeurs par défaut.
  */
-import type { Profil, TypeBien } from "@/lib/calcul";
+import { baremes, type Profil, type TypeBien } from "@/lib/calcul";
+
+/** Tranches marginales proposées, en % entiers (0, 11, 30, 41, 45), lues dans baremes.json. */
+export const TRANCHES_PCT = baremes.fiscalite.tranches.map((t) => Math.round(t * 100));
 
 export interface EtatSimulation {
   objectif: "rp" | "loc";
@@ -23,6 +26,16 @@ export interface EtatSimulation {
   assurancePno: number;
   /** Achat à deux : ta part du bien, en %. */
   part: number;
+  /** Fiscalité : tranche marginale d'imposition, en %. */
+  tmi: number;
+  /** Régime affiché dans les projections ("avant" = avant impôts). */
+  regime: "avant" | "vide" | "lmnp";
+  /** Meublé : budget mobilier, payé à l'achat. */
+  mobilier: number;
+  /** Comparatif : enveloppe du placement. */
+  enveloppe: "compte-titres" | "assurance-vie";
+  /** Résidence principale : ton loyer actuel, pour acheter ou rester locataire. */
+  loyerActuel: number;
 }
 
 /**
@@ -45,6 +58,11 @@ export const ETAT_DEFAUT: EtatSimulation = {
   copropriete: 600,
   assurancePno: 150,
   part: 50,
+  tmi: 11,
+  regime: "avant",
+  mobilier: baremes.fiscalite.amortissement.mobilierDefaut,
+  enveloppe: "compte-titres",
+  loyerActuel: baremes.loyerActuelDefaut,
 };
 
 /** Bornes des curseurs (et des valeurs acceptées dans un lien). */
@@ -58,6 +76,8 @@ export const BORNES = {
   copropriete: { min: 0, max: 4000, pas: 50 },
   assurancePno: { min: 0, max: 600, pas: 10 },
   part: { min: 10, max: 90, pas: 5 },
+  mobilier: { min: 0, max: 20_000, pas: 500 },
+  loyerActuel: { min: 200, max: 2500, pas: 10 },
 } as const;
 
 type CleNombre = keyof typeof BORNES;
@@ -78,6 +98,11 @@ const CLES: Record<keyof EtatSimulation, string> = {
   copropriete: "cp",
   assurancePno: "pno",
   part: "pt",
+  tmi: "t",
+  regime: "f",
+  mobilier: "m",
+  enveloppe: "e",
+  loyerActuel: "la",
 };
 
 const parmi = <T extends string | number>(v: string | null, liste: readonly T[], defaut: T): T =>
@@ -110,6 +135,11 @@ export function decoderEtat(params: URLSearchParams | string): EtatSimulation {
     copropriete: nombre(g("copropriete"), "copropriete"),
     assurancePno: nombre(g("assurancePno"), "assurancePno"),
     part: nombre(g("part"), "part"),
+    tmi: parmi(g("tmi"), TRANCHES_PCT, ETAT_DEFAUT.tmi),
+    regime: parmi(g("regime"), ["avant", "vide", "lmnp"] as const, ETAT_DEFAUT.regime),
+    mobilier: nombre(g("mobilier"), "mobilier"),
+    enveloppe: parmi(g("enveloppe"), ["compte-titres", "assurance-vie"] as const, ETAT_DEFAUT.enveloppe),
+    loyerActuel: nombre(g("loyerActuel"), "loyerActuel"),
   };
 }
 

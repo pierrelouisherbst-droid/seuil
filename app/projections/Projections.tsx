@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useEtatSimulation } from "@/components/etat";
-import { Curseur } from "@/components/champs";
+import { Choix, Curseur } from "@/components/champs";
 import { Apparition, Barre } from "@/components/motion";
 import { Carte, Mention, Retour } from "@/components/ui";
 import {
@@ -12,10 +12,13 @@ import {
   comparatifPlacement,
   formatEuros,
   indiceSolidite,
+  placementApresImpots,
+  projectionApresImpots,
   projectionLocative,
   type IdStress,
   type NomScenario,
 } from "@/lib/calcul";
+import { BORNES, TRANCHES_PCT, type EtatSimulation } from "@/lib/partage/etat";
 import { projetLocatif, simuler } from "@/lib/partage/simulation";
 import { Graphique, type Serie } from "./Graphique";
 
@@ -33,7 +36,8 @@ const pct = (v: number, d = 1) =>
 const signe = (v: number) => `${v >= 0 ? "+" : "−"}${formatEuros(Math.abs(Math.round(v / 100) * 100))}`;
 
 export default function Projections() {
-  const { etat, requete } = useEtatSimulation();
+  const { etat, maj, requete } = useEtatSimulation();
+  const regime = etat.regime;
   const [scenario, setScenario] = useState<NomScenario>("central");
   const [actifs, setActifs] = useState<IdStress[]>([]);
   const [rendement, setRendement] = useState(baremes.rendementPlacementDefaut);
@@ -42,27 +46,50 @@ export default function Projections() {
   const projet = useMemo(() => projetLocatif(etat, s), [etat, s]);
 
   const projections = useMemo(() => {
-    const parScenario = {} as Record<NomScenario, ReturnType<typeof projectionLocative>>;
+    const parScenario = {} as Record<
+      NomScenario,
+      { avant: ReturnType<typeof projectionLocative>; apres: ReturnType<typeof projectionApresImpots> | null }
+    >;
     for (const { id } of SCENARIOS) {
       const c = appliquerStress({ projet, scenario: baremes.scenarios[id], options: { horizonAns: HORIZON } }, actifs);
-      parScenario[id] = projectionLocative(c.projet, c.scenario, c.options);
+      parScenario[id] = {
+        avant: projectionLocative(c.projet, c.scenario, c.options),
+        apres:
+          regime === "avant"
+            ? null
+            : projectionApresImpots(c.projet, c.scenario, c.options, { regime, tmi: etat.tmi / 100, mobilier: etat.mobilier }),
+      };
     }
     return parScenario;
-  }, [projet, actifs]);
+  }, [projet, actifs, regime, etat.tmi, etat.mobilier]);
 
-  const p = projections[scenario];
-  const gain10 = p.gainNet(HORIZON);
+  const { avant: p, apres: fp } = projections[scenario];
+  const gain = (y: number) => (fp ? fp.gainNet(y) : p.gainNet(y));
+  const gain10 = gain(HORIZON);
   const solidite = indiceSolidite(gain10);
   const comparatif = comparatifPlacement(p, { rendementAnnuel: rendement, horizonAns: HORIZON });
-  const max = Math.max(comparatif.placement, comparatif.valeurNetteBien, 1);
-  const effortMois = p.effortAnnuel / 12;
+  const placementNet = fp
+    ? placementApresImpots({
+        capitalInitial: etat.apport + fp.mobilier,
+        effortAnnee: fp.effortApresImpots,
+        rendementAnnuel: rendement,
+        horizonAns: HORIZON,
+        enveloppe: etat.enveloppe,
+        couple: etat.duo,
+      })
+    : null;
+  const pvHorizon = fp ? fp.annees[HORIZON] : null;
+  const valeurPlacementAffichee = placementNet ? placementNet.net : comparatif.placement;
+  const valeurBienAffichee = comparatif.valeurNetteBien - (pvHorizon ? pvHorizon.impotPlusValue : 0);
+  const max = Math.max(valeurPlacementAffichee, valeurBienAffichee, 1);
+  const effortMois = (fp ? fp.effortApresImpots(1) : p.effortAnnuel) / 12;
   const sc = p.scenario;
 
   const libelles = LIBELLES_STRESS();
   const series: Serie[] = SCENARIOS.map((x) => ({
     id: x.id,
     libelle: x.l,
-    valeurs: projections[x.id].annees.map((a) => a.gainNet),
+    valeurs: (projections[x.id].apres ?? projections[x.id].avant).annees.map((a) => a.gainNet),
     couleur: x.trait,
     active: x.id === scenario,
   }));
@@ -95,7 +122,7 @@ export default function Projections() {
           { l: "Rendement brut", v: pct(p.rendementBrut), c: "" },
           { l: "Net de charges", v: pct(p.rendementNet), c: "" },
           {
-            l: effortMois >= 0 ? "Effort / mois" : "Gain / mois",
+            l: `${effortMois >= 0 ? "Effort / mois" : "Gain / mois"}${fp ? ", an 1" : ""}`,
             v: `${effortMois >= 0 ? "−" : "+"}${formatEuros(Math.abs(Math.round(effortMois)))}`,
             c: effortMois >= 0 ? "text-data-orange" : "text-accent",
           },
@@ -107,12 +134,14 @@ export default function Projections() {
         ))}
       </dl>
 
+      <Fiscalite etat={etat} maj={maj} option={fp?.option ?? null} />
+
       <div className="mt-[18px] grid gap-[18px] lg:grid-cols-2 lg:items-start lg:gap-8">
         <Apparition>
           <Carte className="flex flex-col gap-3">
             <div className="flex items-baseline justify-between">
               <h2 className="font-semibold">Ton gain net, année par année</h2>
-              <span className="text-xs text-muted">avant impôts</span>
+              <span className="text-xs text-muted">{fp ? "après impôts" : "avant impôts"}</span>
             </div>
             <Graphique series={series} />
             <div role="group" aria-label="Scénario" className="grid grid-cols-3 gap-1.5">
@@ -133,7 +162,7 @@ export default function Projections() {
             </div>
             <dl className="grid grid-cols-3 gap-2 border-t border-border pt-3">
               {[1, 5, 10].map((a) => {
-                const g = p.gainNet(a);
+                const g = gain(a);
                 return (
                   <div key={a} className="flex flex-col">
                     <dt className="order-2 text-xs text-muted">{a === 1 ? "À 1 an" : `À ${a} ans`}</dt>
@@ -147,7 +176,8 @@ export default function Projections() {
             <p className="text-xs text-muted">
               Prix {sc.croissancePrixAnnuelle ? `+${pct(sc.croissancePrixAnnuelle)}` : "stables"} par an, {sc.moisVacance} mois de vacance par
               an, loyer stable.{" "}
-              {p.gainNet(1) < 0 && "Au début, le résultat est négatif : ce sont les frais d'achat (notaire et garantie)."}
+              {gain(1) < 0 && `Au début, le résultat est négatif : ce sont les frais d'achat (notaire et garantie${fp?.mobilier ? ", mobilier" : ""}).`}
+              {fp && " Chaque année compte l'impôt sur les loyers ; l'année de revente compte aussi l'impôt sur la plus-value."}
             </p>
           </Carte>
         </Apparition>
@@ -201,8 +231,21 @@ export default function Projections() {
           <Apparition delai={0.2}>
             <Carte className="flex flex-col gap-3">
               <h2 className="font-semibold">Et si tu plaçais plutôt cet argent ?</h2>
+              {fp && (
+                <Choix
+                  libelle="Où tu placerais l'argent"
+                  options={[
+                    { valeur: "compte-titres", libelle: "Compte-titres" },
+                    { valeur: "assurance-vie", libelle: "Assurance-vie" },
+                  ]}
+                  valeur={etat.enveloppe}
+                  onChange={(v) => maj({ enveloppe: v })}
+                />
+              )}
               <p className="text-sm text-muted">
-                {effortMois >= 0
+                {fp
+                  ? `Même argent : ton apport${fp.mobilier ? " et le mobilier" : ""}, puis chaque mois ce que le bien te coûte après impôts, pendant ${HORIZON} ans.`
+                  : effortMois >= 0
                   ? `Même effort : ton apport de ${formatEuros(etat.apport)} et ${formatEuros(Math.round(effortMois))} par mois, pendant ${HORIZON} ans.`
                   : `Ton apport de ${formatEuros(etat.apport)} placé pendant ${HORIZON} ans. Le bien te rapporte ${formatEuros(Math.round(-effortMois))} par mois : on le retire du placement pour comparer à argent égal.`}
               </p>
@@ -220,20 +263,30 @@ export default function Projections() {
                 <div>
                   <div className="mb-1.5 flex justify-between text-sm">
                     <span>Immobilier, valeur nette à {HORIZON} ans</span>
-                    <span className="font-semibold tabular-nums">{formatEuros(Math.round(comparatif.valeurNetteBien))}</span>
+                    <span className="font-semibold tabular-nums">{formatEuros(Math.round(valeurBienAffichee))}</span>
                   </div>
-                  <Barre part={Math.max(0.04, comparatif.valeurNetteBien / max)} couleur="accent" delai={0} />
+                  <Barre part={Math.max(0.04, valeurBienAffichee / max)} couleur="accent" delai={0} />
                 </div>
                 <div>
                   <div className="mb-1.5 flex justify-between text-sm">
                     <span>Placement financier à {HORIZON} ans</span>
-                    <span className="font-semibold tabular-nums">{formatEuros(Math.round(comparatif.placement))}</span>
+                    <span className="font-semibold tabular-nums">{formatEuros(Math.round(valeurPlacementAffichee))}</span>
                   </div>
-                  <Barre part={Math.max(0.04, comparatif.placement / max)} couleur="data-blue" delai={0} />
+                  <Barre part={Math.max(0.04, valeurPlacementAffichee / max)} couleur="data-blue" delai={0} />
                 </div>
               </div>
+              {pvHorizon?.surtaxePossible && (
+                <p className="text-[13px] text-data-orange">
+                  Grosse plus-value : une surtaxe peut s&apos;ajouter à la revente. Elle n&apos;est pas comptée ici.
+                </p>
+              )}
               <p className="text-[13px] text-muted">
-                Avant impôts. Valeur nette = valeur du bien − capital restant dû − travaux. Le placement est plus souple, l&apos;immobilier se
+                {placementNet
+                  ? `Après impôts : impôt sur la plus-value déduit du bien (${formatEuros(Math.round(pvHorizon!.impotPlusValue))}), ${
+                      etat.enveloppe === "compte-titres" ? "flat tax" : "fiscalité de l'assurance-vie après 8 ans"
+                    } déduite du placement (${formatEuros(Math.round(placementNet.impot))}).`
+                  : "Avant impôts."}{" "}
+                Valeur nette = valeur du bien − capital restant dû − travaux. Le placement est plus souple, l&apos;immobilier se
                 finance surtout avec l&apos;argent de la banque.
               </p>
             </Carte>
@@ -242,5 +295,54 @@ export default function Projections() {
       </div>
       <Mention className="mt-6" />
     </div>
+  );
+}
+
+/** Choix du régime fiscal, de la tranche et du mobilier : tout est dans l'adresse, donc partageable. */
+function Fiscalite({
+  etat,
+  maj,
+  option,
+}: {
+  etat: EtatSimulation;
+  maj: (p: Partial<EtatSimulation>) => void;
+  option: "micro" | "reel" | null;
+}) {
+  return (
+    <Carte className="mt-[18px] flex flex-col gap-3">
+      <Choix
+        libelle="Impôts"
+        options={[
+          { valeur: "avant", libelle: "Avant impôts" },
+          { valeur: "vide", libelle: "Location vide" },
+          { valeur: "lmnp", libelle: "Meublé (LMNP)" },
+        ]}
+        valeur={etat.regime}
+        onChange={(v) => maj({ regime: v })}
+      />
+      {etat.regime !== "avant" && (
+        <>
+          <Choix
+            libelle="Ta tranche d'imposition (taux marginal)"
+            options={TRANCHES_PCT.map((t) => ({ valeur: t, libelle: `${t} %` }))}
+            valeur={etat.tmi}
+            onChange={(v) => maj({ tmi: v })}
+          />
+          {etat.regime === "lmnp" && (
+            <Curseur libelle="Mobilier à acheter" {...BORNES.mobilier} valeur={etat.mobilier} onChange={(v) => maj({ mobilier: v })} />
+          )}
+          <p className="text-[13px] text-muted">
+            {etat.regime === "vide"
+              ? option === "micro"
+                ? "Micro-foncier retenu : un abattement forfaitaire sur les loyers coûte ici moins d'impôts que le réel."
+                : "Réel retenu : tu déduis les intérêts, l'assurance et les charges, ce qui coûte ici moins d'impôts que le micro-foncier."
+              : option === "micro"
+                ? "Micro-BIC retenu : l'abattement forfaitaire coûte ici moins d'impôts que le réel."
+                : "Réel retenu : en plus des charges, tu amortis le bien et le mobilier. Ces amortissements sont ajoutés à la plus-value à la revente."}{" "}
+            On choisit pour toi l&apos;option la moins chère sur {HORIZON} ans. Le loyer meublé est supposé égal au loyer vide.
+          </p>
+        </>
+      )}
+    </Carte>
   );
 }
