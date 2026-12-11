@@ -1,3 +1,5 @@
 # Les fichiers de données (médianes issues de DVF) ne doivent pas être indexés : conditions d'utilisation de DVF.
 User-agent: *
 Disallow: /data/
+
+Sitemap: https://seuil-chi.vercel.app/sitemap.xml

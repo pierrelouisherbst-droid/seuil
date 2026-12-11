@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { metaPage } from "@/lib/site";
 import type { ReactNode } from "react";
 import site from "@/data/site.json";
 import { Mention, Retour, moisAnnee } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Seuil · Mentions légales" };
+export const metadata: Metadata = metaPage("/mentions-legales/", "Seuil · Mentions légales");
 
 function Bloc({ titre, children }: { titre: string; children: ReactNode }) {
   return (

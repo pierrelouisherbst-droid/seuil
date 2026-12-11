@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { metaPage } from "@/lib/site";
 import type { ReactNode } from "react";
 import { BadgeAVerifier, BadgeHypothese } from "@/components/fiscalite";
 import { Mention, Retour, moisAnnee } from "@/components/ui";
 import { baremes, formatEuros, sourcesBaremes, type Profil } from "@/lib/calcul";
 
-export const metadata: Metadata = { title: "Seuil · Comment on calcule" };
+export const metadata: Metadata = metaPage("/comment-on-calcule/", "Seuil · Comment on calcule", "Les formules, les taux et les sources utilisés par Seuil, avec leur date de vérification.");
 
 const pct = (v: number, d = 1) =>
   new Intl.NumberFormat("fr-FR", { style: "percent", minimumFractionDigits: d, maximumFractionDigits: d }).format(v);

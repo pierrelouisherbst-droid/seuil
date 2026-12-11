@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Apparition, Barre, NombreAnime } from "@/components/motion";
 import { BoutonLien, Logo, MENTION_INDICATIVE, moisAnnee } from "@/components/ui";
 import { arrondirCapacite, arrondirPrix, baremes, formatEuros, formatPourcent } from "@/lib/calcul";
 import { calculerExemple } from "@/lib/exemple";
+import { metaPage } from "@/lib/site";
+
+export const metadata: Metadata = metaPage("/", "Seuil · Combien tu peux vraiment acheter");
 
 const pourcent = (v: number, decimales = 0) =>
   new Intl.NumberFormat("fr-FR", { style: "percent", maximumFractionDigits: decimales, minimumFractionDigits: decimales }).format(v);
