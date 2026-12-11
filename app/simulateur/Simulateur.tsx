@@ -69,7 +69,7 @@ export default function Simulateur() {
             <Curseur libelle="Crédits en cours par mois" valeur={cred} {...BORNES.credits} onChange={(v) => maj({ credits: v })} />
             <div>
               <Curseur libelle="Ton apport" valeur={app} {...BORNES.apport} onChange={(v) => maj({ apport: v })} />
-              <Link href="/apport/" className="text-[13px] text-accent hover:text-accent-hover">
+              <Link href={`/apport/${requete}`} className="text-[13px] text-accent hover:text-accent-hover">
                 Pas encore d&apos;apport ? Calcule combien épargner
               </Link>
             </div>

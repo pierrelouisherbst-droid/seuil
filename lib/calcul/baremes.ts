@@ -3,6 +3,7 @@
  * Les composants ne lisent jamais le JSON directement : ils passent par cet objet.
  */
 import brut from "@/data/baremes.json";
+import type { BaremeScore } from "./score";
 
 export type Profil = "excellent" | "moyen" | "fragile";
 export type TypeBien = "ancien" | "neuf";
@@ -127,6 +128,12 @@ export const baremes = {
         dureeMinAns: brut.fiscalite_placement.assurance_vie_8_ans.duree_min_ans,
       },
     },
+  },
+  scoreBanque: brut.score_banque as BaremeScore,
+  parcoursAchat: {
+    retractationJours: brut.parcours_achat.retractation_compromis_jours.valeur,
+    reflexionOffrePretJours: brut.parcours_achat.reflexion_offre_pret_jours.valeur,
+    compromisActeMois: brut.parcours_achat.delai_compromis_acte_mois.valeur,
   },
   hausseLoyersDefaut: brut.projections.hausse_loyers_defaut.valeur,
   loyerActuelDefaut: brut.projections.loyer_actuel_defaut.valeur,

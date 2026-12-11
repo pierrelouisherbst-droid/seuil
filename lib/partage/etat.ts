@@ -3,7 +3,7 @@
  * Rien n'est stocké ailleurs : le lien EST la sauvegarde.
  * Toute valeur reçue est contrôlée (bornes, listes) : un lien abîmé retombe sur les valeurs par défaut.
  */
-import { baremes, type NiveauLoyer, type Profil, type TypeBien } from "@/lib/calcul";
+import { baremes, seuilPalier, type NiveauLoyer, type Profil, type TypeBien } from "@/lib/calcul";
 
 /** Tranches marginales proposées, en % entiers (0, 11, 30, 41, 45), lues dans baremes.json. */
 export const TRANCHES_PCT = baremes.fiscalite.tranches.map((t) => Math.round(t * 100));
@@ -38,6 +38,15 @@ export interface EtatSimulation {
   enveloppe: "compte-titres" | "assurance-vie";
   /** Résidence principale : ton loyer actuel, pour acheter ou rester locataire. */
   loyerActuel: number;
+  /** Plan d'apport : prix visé et épargne mensuelle (le déjà épargné est `apport`). */
+  prixVise: number;
+  epargneMensuelle: number;
+  /** Score banque : niveaux choisis (identifiants de baremes.json → score_banque). */
+  contrat: string;
+  decouvert: string;
+  typeCredit: string;
+  /** Mois d'affilée avec de l'épargne (0, 1, 3 ou 6 : un par palier). */
+  moisEpargne: number;
 }
 
 /**
@@ -66,7 +75,18 @@ export const ETAT_DEFAUT: EtatSimulation = {
   mobilier: baremes.fiscalite.amortissement.mobilierDefaut,
   enveloppe: "compte-titres",
   loyerActuel: baremes.loyerActuelDefaut,
+  prixVise: 160_000,
+  epargneMensuelle: 300,
+  contrat: "cdi",
+  decouvert: "jamais",
+  typeCredit: "aucun",
+  moisEpargne: 0,
 };
+
+const criteres = baremes.scoreBanque.criteres;
+const ids = (l: { id: string }[]) => l.map((n) => n.id);
+/** Choix proposés pour l'épargne régulière : une valeur par palier du barème, plus « pas encore ». */
+export const MOIS_EPARGNE = [0, ...criteres.epargne.paliers.map(seuilPalier).reverse()];
 
 /** Bornes des curseurs (et des valeurs acceptées dans un lien). */
 export const BORNES = {
@@ -81,6 +101,8 @@ export const BORNES = {
   part: { min: 10, max: 90, pas: 5 },
   mobilier: { min: 0, max: 20_000, pas: 500 },
   loyerActuel: { min: 200, max: 2500, pas: 10 },
+  prixVise: { min: 80_000, max: 350_000, pas: 5000 },
+  epargneMensuelle: { min: 50, max: 1200, pas: 25 },
 } as const;
 
 type CleNombre = keyof typeof BORNES;
@@ -107,6 +129,12 @@ const CLES: Record<keyof EtatSimulation, string> = {
   mobilier: "m",
   enveloppe: "e",
   loyerActuel: "la",
+  prixVise: "pv",
+  epargneMensuelle: "em",
+  contrat: "ct",
+  decouvert: "dc",
+  typeCredit: "tc",
+  moisEpargne: "me",
 };
 
 const parmi = <T extends string | number>(v: string | null, liste: readonly T[], defaut: T): T =>
@@ -145,6 +173,12 @@ export function decoderEtat(params: URLSearchParams | string): EtatSimulation {
     mobilier: nombre(g("mobilier"), "mobilier"),
     enveloppe: parmi(g("enveloppe"), ["compte-titres", "assurance-vie"] as const, ETAT_DEFAUT.enveloppe),
     loyerActuel: nombre(g("loyerActuel"), "loyerActuel"),
+    prixVise: nombre(g("prixVise"), "prixVise"),
+    epargneMensuelle: nombre(g("epargneMensuelle"), "epargneMensuelle"),
+    contrat: parmi(g("contrat"), ids(criteres.contrat.niveaux), ETAT_DEFAUT.contrat),
+    decouvert: parmi(g("decouvert"), ids(criteres.decouvert.niveaux), ETAT_DEFAUT.decouvert),
+    typeCredit: parmi(g("typeCredit"), ids(criteres.credits.niveaux), ETAT_DEFAUT.typeCredit),
+    moisEpargne: parmi(g("moisEpargne"), MOIS_EPARGNE, ETAT_DEFAUT.moisEpargne),
   };
 }
 

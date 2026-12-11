@@ -95,6 +95,97 @@
     "a_verifier": true
   },
 
+  "score_banque": {
+    "note": "Outil pédagogique : aucune banque ne publie son barème. Points sur 100, validés par Pierre-Louis à l'étape 4. Chaque niveau dit ce qu'il faut faire pour passer au suivant.",
+    "source": "Hypothèse Seuil",
+    "verifie_le": "2026-12-11",
+    "a_verifier": false,
+    "criteres": {
+      "contrat": {
+        "libelle": "Stabilité du contrat",
+        "niveaux": [
+          { "id": "cdi", "libelle": "CDI confirmé ou fonctionnaire", "points": 25 },
+          { "id": "independant", "libelle": "Indépendant, 3 ans de bilans ou plus", "points": 18 },
+          { "id": "essai", "libelle": "CDI en période d'essai", "points": 12, "conseil": { "vers": "cdi", "texte": "Passer la fin de ta période d'essai avant de déposer ton dossier" } },
+          { "id": "precaire", "libelle": "CDD, intérim, alternance", "points": 6, "conseil": { "vers": "cdi", "texte": "Décrocher un CDI (ou attendre la fin de la période d'essai)" } },
+          { "id": "sans", "libelle": "Sans emploi ou étudiant", "points": 0, "conseil": { "vers": "precaire", "texte": "Avoir un premier contrat de travail" } }
+        ]
+      },
+      "apport": {
+        "libelle": "Apport",
+        "unite": "part du prix visé déjà épargnée",
+        "paliers": [
+          { "des": 0.10, "points": 20 },
+          { "des": 0.05, "points": 10 },
+          { "plus_de": 0, "points": 5 }
+        ]
+      },
+      "decouvert": {
+        "libelle": "Comptes sans découvert",
+        "note": "Sur les 3 derniers mois de relevés, ceux que la banque regarde.",
+        "niveaux": [
+          { "id": "jamais", "libelle": "Jamais à découvert", "points": 15 },
+          { "id": "parfois", "libelle": "1 ou 2 fois", "points": 7, "conseil": { "vers": "jamais", "texte": "Tenir 3 mois de suite sans découvert" } },
+          { "id": "souvent", "libelle": "Souvent", "points": 0, "conseil": { "vers": "jamais", "texte": "Tenir 3 mois de suite sans découvert" } }
+        ]
+      },
+      "epargne": {
+        "libelle": "Épargne régulière",
+        "unite": "mois d'affilée",
+        "paliers": [
+          { "des": 6, "points": 15 },
+          { "des": 3, "points": 8 },
+          { "des": 1, "points": 4 }
+        ]
+      },
+      "reste_a_vivre": {
+        "libelle": "Reste à vivre",
+        "unite": "euros par adulte et par mois, une fois payés la mensualité maximale et les crédits en cours",
+        "paliers": [
+          { "des": 1000, "points": 15 },
+          { "des": 700, "points": 8 }
+        ]
+      },
+      "credits": {
+        "libelle": "Crédits en cours",
+        "niveaux": [
+          { "id": "aucun", "libelle": "Aucun", "points": 10 },
+          { "id": "etudiant_auto", "libelle": "Prêt étudiant ou auto", "points": 6, "conseil": { "vers": "aucun", "texte": "Solder ton prêt avant la demande, si ton épargne le permet sans entamer l'apport" } },
+          { "id": "conso", "libelle": "Crédit conso ou renouvelable", "points": 2, "conseil": { "vers": "aucun", "texte": "Solder le crédit conso et fermer la réserve renouvelable avant la demande" } }
+        ]
+      }
+    },
+    "verdicts": [
+      { "des": 75, "libelle": "Dossier solide" },
+      { "des": 50, "libelle": "Correct, à renforcer" },
+      { "des": 0, "libelle": "Fragile" }
+    ]
+  },
+
+  "parcours_achat": {
+    "retractation_compromis_jours": {
+      "valeur": 10,
+      "source": "Art. L271-1 du Code de la construction et de l'habitation",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2894",
+      "verifie_le": "2026-12-11",
+      "a_verifier": true
+    },
+    "reflexion_offre_pret_jours": {
+      "valeur": 10,
+      "source": "Art. L313-34 du Code de la consommation",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2889",
+      "verifie_le": "2026-12-11",
+      "a_verifier": true
+    },
+    "delai_compromis_acte_mois": {
+      "valeur": 3,
+      "note": "Durée habituelle, pas une règle.",
+      "source": "Hypothèse Seuil",
+      "verifie_le": "2026-12-11",
+      "a_verifier": false
+    }
+  },
+
   "ptz": {
     "beneficiaires": "Primo-accédants : pas propriétaire de sa résidence principale au cours des 2 dernières années (sauf exceptions).",
     "logements": {

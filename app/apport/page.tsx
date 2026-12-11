@@ -1,7 +1,14 @@
-import { Bientot } from "@/components/Bientot";
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { Chargement } from "@/components/etat";
+import Apport from "./Apport";
 
-export const metadata = { title: "Seuil · Je prépare mon apport" };
+export const metadata: Metadata = { title: "Seuil · Je prépare mon apport" };
 
 export default function Page() {
-  return <Bientot titre="Je prépare mon apport" texte="Cet écran arrive à l'étape 4 : plan d'épargne, score banque et parcours d'achat." />;
+  return (
+    <Suspense fallback={<Chargement />}>
+      <Apport />
+    </Suspense>
+  );
 }

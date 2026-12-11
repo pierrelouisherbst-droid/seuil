@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ETAT_DEFAUT, decoderEtat, encoderEtat, type EtatSimulation } from "@/lib/partage/etat";
+import { ETAT_DEFAUT, MOIS_EPARGNE, decoderEtat, encoderEtat, type EtatSimulation } from "@/lib/partage/etat";
 import { projetLocatif, simuler } from "@/lib/partage/simulation";
 import { projectionLocative, baremes } from "@/lib/calcul";
 
@@ -33,6 +33,12 @@ describe("État dans l'adresse", () => {
       mobilier: 7500,
       enveloppe: "assurance-vie",
       loyerActuel: 780,
+      prixVise: 210_000,
+      epargneMensuelle: 450,
+      contrat: "essai",
+      decouvert: "parfois",
+      typeCredit: "conso",
+      moisEpargne: 3,
     };
     const url = encoderEtat(e);
     expect(url.startsWith("?")).toBe(true);
@@ -56,6 +62,9 @@ describe("État dans l'adresse", () => {
     expect(f.regime).toBe("avant");
     expect(f.enveloppe).toBe("compte-titres");
     expect(f.mobilier).toBe(20_000);
+    const g = decoderEtat("ct=rentier&dc=x&tc=y&me=4&pv=10");
+    expect([g.contrat, g.decouvert, g.typeCredit, g.moisEpargne, g.prixVise]).toEqual(["cdi", "jamais", "aucun", 0, 80_000]);
+    expect(MOIS_EPARGNE).toEqual([0, 1, 3, 6]);
   });
 
   it("fiscalité : tranches et valeurs par défaut viennent des barèmes", () => {
