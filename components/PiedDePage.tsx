@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { baremes } from "@/lib/calcul";
 
 /** Sources citées sur toutes les pages (CLAUDE.md). */
@@ -16,6 +17,14 @@ export function PiedDePage() {
         <li>Contours des communes : Etalab, contours administratifs (IGN Admin Express), Licence Ouverte 2.0.</li>
       </ul>
       <p className="mt-3">Simulation indicative, ce n&apos;est pas un conseil en investissement. Rien de ce que tu saisis n&apos;est envoyé ni conservé.</p>
+      <nav aria-label="Informations" className="mt-3 flex flex-wrap gap-x-5">
+        <Link href="/comment-on-calcule/" className="inline-flex min-h-11 items-center text-accent hover:text-accent-hover">
+          Comment on calcule
+        </Link>
+        <Link href="/mentions-legales/" className="inline-flex min-h-11 items-center text-accent hover:text-accent-hover">
+          Mentions légales
+        </Link>
+      </nav>
     </footer>
   );
 }

@@ -1,0 +1,17 @@
+{
+  "_lisez_moi": "Informations des mentions légales. Éditeur non professionnel : seules les coordonnées de l'hébergeur sont obligatoires (LCEN, art. 1-1, II, depuis la loi SREN du 21 mai 2024), à condition d'avoir donné son identité à l'hébergeur.",
+  "editeur": {
+    "statut": "Site personnel, édité à titre non professionnel par un particulier.",
+    "contact": null,
+    "note_contact": "Adresse e-mail de contact à afficher (facultative, mais conseillée). null : la ligne n'est pas affichée."
+  },
+  "hebergeur": {
+    "nom": "Vercel Inc.",
+    "adresse": "440 N Barranca Ave #4133, Covina, CA 91723, États-Unis",
+    "site": "https://vercel.com",
+    "confidentialite": "https://vercel.com/legal/privacy-policy",
+    "source": "Politique de confidentialité de Vercel (vercel.com/legal/privacy-policy)",
+    "verifie_le": "2026-12-11"
+  },
+  "mentions_maj": "2026-12-11"
+}
