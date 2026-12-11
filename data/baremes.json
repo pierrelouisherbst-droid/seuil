@@ -6,18 +6,18 @@
     "taux_endettement_max": {
       "valeur": 0.35,
       "note": "Assurance emprunteur comprise. Les banques peuvent déroger pour 20 % de leurs dossiers.",
-      "source": "Décision HCSF D-HCSF-2021-7, maintenue en 2026 (cafpi.fr, meilleurtaux.com)",
-      "url": "https://www.cafpi.fr/credit-immobilier/actualites/hcsf-2026-pas-d-assouplissement-des-regles-du-credit-immobilier-ce-que-cela-change-pour-votre-projet",
+      "source": "HCSF, décision D-HCSF-2021-7 modifiée, maintenue à la réunion de septembre 2026",
+      "url": "https://www.economie.gouv.fr/hcsf/mesures/mesure-relative-loctroi-de-credits-immobiliers-0",
       "verifie_le": "2026-12-11",
-      "a_verifier": true
+      "a_verifier": false
     },
     "duree_max_ans": {
       "valeur": 25,
       "exception": { "valeur": 27, "cas": "neuf (VEFA), construction, ou travaux ≥ 10 % du coût, avec différé d'amortissement" },
-      "source": "HCSF",
-      "url": "https://www.pretto.fr/pret-immobilier/hcsf/assouplissements-credit-immobilier-hcsf",
+      "source": "HCSF, décision D-HCSF-2021-7 modifiée, maintenue à la réunion de septembre 2026",
+      "url": "https://www.economie.gouv.fr/hcsf/mesures/mesure-relative-loctroi-de-credits-immobiliers-0",
       "verifie_le": "2026-12-11",
-      "a_verifier": true
+      "a_verifier": false
     },
     "taux_par_profil": {
       "moyen":     { "15": 3.55, "20": 3.80, "25": 3.90, "source": "Baromètre Meilleurtaux, taux moyens négociés, décembre 2026" },
@@ -25,35 +25,38 @@
       "fragile":   { "15": 3.95, "20": 4.20, "25": 4.30, "source": "Hypothèse Seuil, dans la fourchette haute observée (jusqu'à environ 4,40 %)" },
       "url": "https://www.meilleurtaux.com/credit-immobilier/actualites/2026-decembre/credit-immobilier-les-taux-montent-encore-en-decembre.html",
       "verifie_le": "2026-12-11",
-      "a_verifier": true,
+      "a_verifier": false,
       "frequence_maj": "mensuelle"
     },
     "taux_usure_20_ans_et_plus": {
       "valeur": 5.40,
       "periode": "1er octobre au 31 décembre 2026",
-      "source": "Banque de France, cité par selectra.info",
-      "url": "https://selectra.info/finance/actualites/marche/credit-immobilier-taux-4-pourcent-25-ans",
+      "source": "Banque de France, tableau officiel des taux d'usure du 4e trimestre 2026",
+      "url": "https://www.banque-france.fr/system/files/webstats/Taux_dusure_2026T4_20261109/FR_202610_RESULT_TABLEAU_INTERNET_USURE_20Oct26.pdf",
       "verifie_le": "2026-12-11",
-      "a_verifier": true,
-      "frequence_maj": "trimestrielle"
+      "a_verifier": false,
+      "frequence_maj": "trimestrielle",
+      "prochaine_maj": "Nouveaux seuils au 1er janvier 2027 : à remplacer dès leur publication."
     },
     "taux_usure_moins_10_ans": {
       "valeur": 4.09,
       "periode": "1er octobre au 31 décembre 2026",
-      "source": "Banque de France, tableau des taux d'usure T4 2026 (lu via un moteur de recherche, site officiel non accessible depuis l'environnement de développement)",
-      "url": "https://www.banque-france.fr/fr/statistiques/taux-et-cours/taux-dusure-2026-q4",
+      "source": "Banque de France, tableau officiel des taux d'usure du 4e trimestre 2026",
+      "url": "https://www.banque-france.fr/system/files/webstats/Taux_dusure_2026T4_20261109/FR_202610_RESULT_TABLEAU_INTERNET_USURE_20Oct26.pdf",
       "verifie_le": "2026-12-11",
-      "a_verifier": true,
-      "frequence_maj": "trimestrielle"
+      "a_verifier": false,
+      "frequence_maj": "trimestrielle",
+      "prochaine_maj": "Nouveaux seuils au 1er janvier 2027 : à remplacer dès leur publication."
     },
     "taux_usure_10_a_20_ans": {
       "valeur": 4.68,
       "periode": "1er octobre au 31 décembre 2026",
-      "source": "Banque de France, cité par meilleureassu.com et hagnere-patrimoine.fr",
-      "url": "https://meilleureassu.com/blog/taux-usure-q4-2026-banque-france.html",
+      "source": "Banque de France, tableau officiel des taux d'usure du 4e trimestre 2026",
+      "url": "https://www.banque-france.fr/system/files/webstats/Taux_dusure_2026T4_20261109/FR_202610_RESULT_TABLEAU_INTERNET_USURE_20Oct26.pdf",
       "verifie_le": "2026-12-11",
-      "a_verifier": true,
-      "frequence_maj": "trimestrielle"
+      "a_verifier": false,
+      "frequence_maj": "trimestrielle",
+      "prochaine_maj": "Nouveaux seuils au 1er janvier 2027 : à remplacer dès leur publication."
     },
     "taux_assurance_annuel": {
       "valeur": 0.003,
@@ -72,10 +75,10 @@
     "seuil_travaux_duree_derogatoire": {
       "valeur": 0.10,
       "note": "Part minimale des travaux dans le coût total pour avoir droit aux 27 ans (avec différé d'amortissement).",
-      "source": "HCSF, décision D-HCSF-2021-7",
-      "url": "https://www.pretto.fr/pret-immobilier/hcsf/assouplissements-credit-immobilier-hcsf",
+      "source": "HCSF, décision D-HCSF-2021-7 modifiée",
+      "url": "https://www.economie.gouv.fr/hcsf/mesures/mesure-relative-loctroi-de-credits-immobiliers-0",
       "verifie_le": "2026-12-11",
-      "a_verifier": true
+      "a_verifier": false
     }
   },
 
@@ -204,14 +207,14 @@
       "source": "Art. L271-1 du Code de la construction et de l'habitation",
       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2894",
       "verifie_le": "2026-12-11",
-      "a_verifier": true
+      "a_verifier": false
     },
     "reflexion_offre_pret_jours": {
       "valeur": 10,
       "source": "Art. L313-34 du Code de la consommation",
       "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2889",
       "verifie_le": "2026-12-11",
-      "a_verifier": true
+      "a_verifier": false
     },
     "delai_compromis_acte_mois": {
       "valeur": 3,
@@ -250,33 +253,34 @@
         "https://www.pap.fr/actualites/proprietaires-vous-echapperez-a-la-hausse-de-la-csg-en-2026-sauf-si/a29229"
       ],
       "verifie_le": "2026-12-11",
-      "a_verifier": true
+      "a_verifier": false
     },
     "micro_foncier": {
       "abattement": 0.30,
       "plafond_recettes": 15000,
-      "note": "Inchangé par la loi de finances 2026 (loi n° 2026-103) selon la majorité des sources ; quelques sites annoncent 50 % / 30 000 €, contredits par les autres.",
+      "note": "Inchangé par la loi de finances 2026 (loi n° 2026-103) : la hausse à 50 % n'a pas été retenue. Un amendement au projet de loi de finances 2027 la propose de nouveau : à surveiller.",
       "source": "impots-pratique.fr, hagnere-patrimoine.fr, investissement-locatif.com",
       "url": "https://impots-pratique.fr/immobilier/abattement-micro-foncier/",
       "verifie_le": "2026-12-11",
-      "a_verifier": true
+      "a_verifier": false
     },
     "deficit_foncier": {
       "plafond_revenu_global": 10700,
       "report_ans": 10,
-      "note": "Part du déficit hors intérêts d'emprunt imputable sur le revenu global (art. 156, I-3° du CGI). Le reste, et la part due aux intérêts, se reporte sur les revenus fonciers des 10 années suivantes. Plafond majoré de 21 400 € (rénovation énergétique) non retenu : sources en désaccord sur sa date de fin.",
+      "note": "Part du déficit hors intérêts d'emprunt imputable sur le revenu global (art. 156, I-3° du CGI). Le reste, et la part due aux intérêts, se reporte sur les revenus fonciers des 10 années suivantes. Le plafond est porté à 21 400 € pour les travaux de rénovation énergétique d'une passoire thermique payés de 2026 à 2027 : cas particulier, non modélisé.",
       "source": "Article 156 du CGI, d'après meilleurtaux.com, cosnier-finance.fr, edilos.fr",
       "url": "https://placement.meilleurtaux.com/placement-financier/defiscalisation/deficit-foncier.html",
       "verifie_le": "2026-12-11",
-      "a_verifier": true
+      "a_verifier": false
     },
     "micro_bic_longue_duree": {
       "abattement": 0.50,
       "plafond_recettes": 83600,
-      "source": "investissement-locatif.com, d'après la loi de finances 2026 ; confirmé par actual-immo.fr et foncia.com",
+      "source": "impots.gouv.fr, FAQ LMNP (mars 2026) pour l'abattement ; plafond de 83 600 € pour les recettes 2026, d'après investissement-locatif.com et foncia.com",
       "url": "https://www.investissement-locatif.com/lmnp-2026.html",
       "verifie_le": "2026-12-11",
-      "a_verifier": true
+      "a_verifier": false,
+      "note": "Plafond de 77 700 € pour les recettes 2025 (déclarées en 2026), 83 600 € à partir des recettes 2026 : Seuil projette des années à venir, il retient 83 600 €."
     },
     "lmnp_reel": {
       "note": "Amortissement du bien possible. Depuis la loi de finances 2025, les amortissements sont réintégrés dans le calcul de la plus-value à la revente (sauf résidences étudiantes, seniors, EHPAD).",
@@ -290,7 +294,7 @@
       },
       "source": "Hypothèse Seuil, d'après l-expert-comptable.com et investissement-locatif.com",
       "verifie_le": "2026-12-11",
-      "a_verifier": true
+      "a_verifier": false
     },
     "statut_bailleur_prive": {
       "note": "Créé par la loi de finances 2026 (article 47). Location vide au réel avec amortissement annuel du bien, plafonné par foyer fiscal. Neuf, ou ancien avec travaux. Engagement de location de 9 ans à loyer plafonné (plafonds selon la zone : non intégrés, l'écran le signale).",
@@ -321,9 +325,10 @@
   "tranches_marginales": {
     "valeur": [0, 0.11, 0.30, 0.41, 0.45],
     "note": "Taux du barème de l'impôt sur le revenu. L'utilisateur choisit sa tranche ; on l'applique aux revenus du bien.",
-    "source": "Barème progressif de l'impôt sur le revenu (art. 197 du CGI)",
+    "source": "Barème progressif de l'impôt sur le revenu (art. 197 du CGI), revalorisé de 0,9 % par la loi de finances 2026",
     "verifie_le": "2026-12-11",
-    "a_verifier": true
+    "a_verifier": false,
+    "url": "https://www.service-public.gouv.fr/particuliers/actualites/A18045"
   },
 
   "plus_value_immobiliere": {
@@ -345,7 +350,7 @@
     "source": "Art. 150 VC du CGI ; economie.gouv.fr (19 % + 17,2 %), service-public.gouv.fr F10864 (exonération à 22 et 30 ans)",
     "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10864/1",
     "verifie_le": "2026-12-11",
-    "a_verifier": true
+    "a_verifier": false
   },
 
   "fiscalite_placement": {
@@ -355,7 +360,7 @@
       "source": "LFSS 2026, d'après legifiscal.fr et euodia.fr",
       "url": "https://www.legifiscal.fr/actualites-fiscales/4369-janvier-2026-hausse-csg-appliquera-certains-placements-financiers.html",
       "verifie_le": "2026-12-11",
-      "a_verifier": true
+      "a_verifier": false
     },
     "assurance_vie_8_ans": {
       "abattement_seul": 4600,
@@ -367,7 +372,7 @@
       "source": "Fiche service-public (avril 2026) reprise par justice.fr ; selectra.info ; luxembourg-assurancevie.com",
       "url": "https://www.justice.fr/fiche/impot-revenu-imposes-revenus-contrat-assurance-vie",
       "verifie_le": "2026-12-11",
-      "a_verifier": true
+      "a_verifier": false
     }
   },
 
@@ -402,10 +407,10 @@
     "hausse_loyers_defaut": {
       "valeur": 0.0157,
       "note": "Hausse annuelle du loyer du locataire dans le comparatif acheter ou louer : dernière variation annuelle de l'IRL (T3 2026 : 148,06).",
-      "source": "INSEE, IRL du 3e trimestre 2026 publié le 15/10/2026, d'après locataire.org et batirama.com",
-      "url": "https://locataire.org/outils/irl/2026-t3/",
+      "source": "INSEE, IRL du 3e trimestre 2026 (148,06, +1,57 % sur un an), publié le 15 octobre 2026",
+      "url": "https://www.insee.fr/fr/statistiques/9081853",
       "verifie_le": "2026-12-11",
-      "a_verifier": true
+      "a_verifier": false
     },
     "loyer_actuel_defaut": {
       "valeur": 600,

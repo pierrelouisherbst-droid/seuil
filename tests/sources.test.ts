@@ -8,8 +8,10 @@ describe("sourcesBaremes : la liste de la page « comment on calcule »", () => 
     const hcsf = s.find((x) => x.chemin === "Credit › Taux endettement max")!;
     expect(hcsf.source).toMatch(/HCSF/);
     expect(hcsf.verifieLe).toBe("2026-12-11");
-    expect(hcsf.aVerifier).toBe(true);
+    expect(hcsf.aVerifier).toBe(false);
     expect(hcsf.url).toMatch(/^https:/);
+    const assurance = s.find((x) => x.chemin === "Credit › Taux assurance annuel")!;
+    expect(assurance.aVerifier).toBe(true);
     // pas d'entrée pour la racine
     expect(s.every((x) => x.chemin.length > 0)).toBe(true);
   });
