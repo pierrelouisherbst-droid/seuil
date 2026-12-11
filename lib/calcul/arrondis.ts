@@ -14,3 +14,7 @@ const pourcent = new Intl.NumberFormat("fr-FR", { style: "percent", minimumFract
 export const formatEuros = (v: number): string => euros.format(v);
 /** « 5,03 % » */
 export const formatPourcent = (v: number): string => pourcent.format(v);
+
+const eurosM2 = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** Loyer au m² : « 12,50 €/m² ». */
+export const formatEurosM2 = (v: number): string => `${eurosM2.format(v)}/m²`;

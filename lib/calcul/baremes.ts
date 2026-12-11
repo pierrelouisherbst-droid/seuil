@@ -130,6 +130,10 @@ export const baremes = {
     },
   },
   scoreBanque: brut.score_banque as BaremeScore,
+  carte: {
+    seuilsSurface: brut.carte.seuils_surface_m2 as [number, number],
+    ventesMinClassement: brut.carte.ventes_min_classement,
+  },
   analyseAnnonce: {
     toleranceFine: brut.analyse_annonce.zone_au_prix_repere_fin,
     toleranceMoyenne: brut.analyse_annonce.zone_au_prix_repere_moins_precis,

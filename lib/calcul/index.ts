@@ -11,3 +11,4 @@ export * from "./fiscalite";
 export * from "./acheterLouer";
 export * from "./score";
 export * from "./prixReference";
+export * from "./carte";

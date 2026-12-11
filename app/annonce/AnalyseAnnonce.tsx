@@ -9,14 +9,16 @@ import { BoutonLien, Carte, Mention, Retour } from "@/components/ui";
 import {
   arrondirPrix,
   formatEuros,
+  formatEurosM2,
   interdictionLocation,
   prixReference,
   trouverCommune,
   verdictPrix,
   type FichierDvf,
+  type FichierLoyers,
 } from "@/lib/calcul";
 import { extraireAnnonce, type Annonce } from "@/lib/annonce/extraire";
-import { chargerDvf } from "@/lib/annonce/donnees";
+import { chargerDvf, chargerLoyers } from "@/lib/annonce/donnees";
 import { encoderEtat } from "@/lib/partage/etat";
 import { financerPrix, simuler } from "@/lib/partage/simulation";
 
@@ -91,6 +93,22 @@ export default function AnalyseAnnonce() {
   const reference = useMemo(() => (commune && typeBien ? prixReference(commune.code, typeBien, { dvf }) : null), [commune, typeBien, dvf]);
   const repereM2 = repereSaisi ?? reference?.prixM2 ?? null;
 
+  // Loyer de marché : carte des loyers (ANIL) de la commune, au m², multiplié par la surface.
+  const [loyers, setLoyers] = useState<FichierLoyers | null>(null);
+  const depCommune = commune?.departement ?? null;
+  useEffect(() => {
+    let actif = true;
+    if (!depCommune) return;
+    chargerLoyers(depCommune).then((f) => actif && setLoyers(f));
+    return () => {
+      actif = false;
+    };
+  }, [depCommune]);
+  const indicateurLoyer =
+    commune && typeBien && loyers?.departement === commune.departement ? (loyers.communes[commune.code]?.[typeBien] ?? null) : null;
+  const loyerEstime = indicateurLoyer && saisie?.surface ? Math.round((indicateurLoyer.m2 * saisie.surface) / 10) * 10 : null;
+  const loyerRetenu = loyer ?? loyerEstime;
+
   const s = useMemo(() => simuler(etat), [etat]);
   const maj = (p: Partial<Saisie>) => setSaisie((x) => (x ? { ...x, ...p } : x));
 
@@ -112,7 +130,10 @@ export default function AnalyseAnnonce() {
         bien: etatBien,
         taxeFonciere: saisie.taxeFonciere ?? etat.taxeFonciere,
         copropriete: saisie.chargesAnnuelles ?? etat.copropriete,
-        loyer: loyer ?? etat.loyer,
+        loyer: loyerRetenu ?? etat.loyer,
+        departement: commune?.departement ?? etat.departement,
+        communeCarte: commune && commune.code.length === 5 ? commune.code : etat.communeCarte,
+        typeCarte: typeBien ?? etat.typeCarte,
       })}`
     : null;
 
@@ -248,10 +269,18 @@ export default function AnalyseAnnonce() {
                     <Carte className="flex flex-col gap-1">
                       <p className="text-[13px] text-muted">Si tu le loues</p>
                       <p className="font-display text-[26px] font-bold tabular-nums">
-                        {loyer ? new Intl.NumberFormat("fr-FR", { style: "percent", maximumFractionDigits: 1 }).format((loyer * 12) / saisie.prix) : "—"}
+                        {loyerRetenu
+                          ? new Intl.NumberFormat("fr-FR", { style: "percent", maximumFractionDigits: 1 }).format((loyerRetenu * 12) / saisie.prix)
+                          : "—"}
                       </p>
-                      <ChampNombre libelle="Loyer espéré (€/mois)" valeur={loyer} facultatif compact onChange={setLoyer} />
-                      <p className="text-xs text-muted">rendement brut. Le loyer de marché de la commune arrive avec la carte.</p>
+                      <ChampNombre libelle="Loyer espéré (€/mois)" valeur={loyerRetenu} facultatif compact onChange={setLoyer} />
+                      <p className="text-xs text-muted">
+                        {loyer === null && loyerEstime && indicateurLoyer && loyers
+                          ? `rendement brut, loyer estimé avec la carte des loyers (${formatEurosM2(indicateurLoyer.m2)}${
+                              indicateurLoyer.niveau === "maille" ? ", estimé sur les communes voisines" : ""
+                            }). C'est un loyer d'annonce charges comprises : un peu optimiste. ${loyers.source}.`
+                          : "rendement brut. Mets le loyer que tu espères."}
+                      </p>
                     </Carte>
                   </div>
                 </Apparition>
@@ -401,7 +430,7 @@ function VerdictCarte({
               ? "En Alsace-Moselle, les notaires ne publient un prix au m² que pour les appartements. "
               : !saisie.codePostal && !saisie.ville
                 ? "Indique la ville ou le code postal. "
-                : "Les prix de cette commune ne sont pas encore dans Seuil (ils arrivent avec la carte). "}
+                : "Pas assez de ventes publiées pour donner un repère ici. "}
             Tu peux mettre un prix au m² donné par un agent ou un notaire.
           </p>
         )

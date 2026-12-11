@@ -19,6 +19,8 @@
   --color-sunken: #11151c; /* cartes en retrait */
   --color-surface-hover: #18202b;
   --color-accent-hover: #e2ff7a;
+  --color-carte-moyen: #6e8a2a; /* carte : 40 à 60 m² (maquette Resultat) */
+  --color-carte-faible: #2a3442; /* carte : moins de 40 m² */
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-space-grotesk), var(--font-inter), sans-serif;

@@ -5,6 +5,7 @@ import { useEtatSimulation } from "@/components/etat";
 import { Choix, Curseur } from "@/components/champs";
 import { Apparition, NombreAnime } from "@/components/motion";
 import { BoutonLien, Carte, Mention, Retour } from "@/components/ui";
+import { CarteCommunes } from "@/components/CarteCommunes";
 import {
   arrondirCapacite,
   arrondirMensualite,
@@ -363,6 +364,15 @@ export default function Resultat() {
               </p>
             )}
           </Carte>
+
+          <CarteCommunes
+            budget={prix}
+            bien={etat.bien}
+            departement={etat.departement}
+            commune={etat.communeCarte}
+            type={etat.typeCarte}
+            onChange={maj}
+          />
 
           {!loc && (
             <BoutonLien href={`/projections/${requete}`} variante="secondaire" className="w-full">

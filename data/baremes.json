@@ -162,6 +162,15 @@
     ]
   },
 
+  "carte": {
+    "seuils_surface_m2": [40, 60],
+    "ventes_min_classement": 20,
+    "note_classement": "La liste « où ton budget va le plus loin » ne retient que les communes dont la médiane DVF repose sur au moins 20 ventes, pour ne pas mettre en tête un village à 5 ventes.",
+    "note": "Surface que le budget permet d'acheter dans une commune (budget ÷ prix médian au m²), classée en trois teintes : moins de 40 m², 40 à 60 m², plus de 60 m². Seuils repris de la maquette validée.",
+    "source": "Hypothèse Seuil (maquette Resultat)",
+    "verifie_le": "2026-12-11",
+    "a_verifier": false
+  },
   "analyse_annonce": {
     "zone_au_prix_repere_fin": 0.05,
     "zone_au_prix_repere_moins_precis": 0.10,

@@ -9,6 +9,11 @@ export function PiedDePage() {
         <li>Taux d&apos;intérêt, taux d&apos;usure, règles d&apos;endettement et fiscalité : data/baremes.json, chaque valeur avec sa source (mis à jour le {baremes.majGlobale}).</li>
         <li>Prix de vente : DVF (demandes de valeurs foncières), DGFiP, data.gouv.fr, Licence Ouverte 2.0. Aucune vente individuelle n&apos;est affichée.</li>
         <li>Bas-Rhin, Haut-Rhin, Moselle : repères indicatifs tirés des publications de Notaires de France – Notaires Alsace Moselle (hypothèse).</li>
+        <li>
+          Loyers : « Carte des loyers » 2025, ministère du Logement, Licence Ouverte 2.0. Estimations ANIL, à partir des données du Groupe
+          SeLoger et de leboncoin. Loyers d&apos;annonce charges comprises, extraits en décembre 2026.
+        </li>
+        <li>Contours des communes : Etalab, contours administratifs (IGN Admin Express), Licence Ouverte 2.0.</li>
       </ul>
       <p className="mt-3">Simulation indicative, ce n&apos;est pas un conseil en investissement. Rien de ce que tu saisis n&apos;est envoyé ni conservé.</p>
     </footer>

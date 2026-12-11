@@ -40,6 +40,9 @@ describe("État dans l'adresse", () => {
       typeCredit: "conso",
       moisEpargne: 3,
       prixAnnonce: 152_000,
+      departement: "2A",
+      communeCarte: "2A004",
+      typeCarte: "maison",
     };
     const url = encoderEtat(e);
     expect(url.startsWith("?")).toBe(true);
@@ -57,6 +60,9 @@ describe("État dans l'adresse", () => {
     expect(e.objectif).toBe(ETAT_DEFAUT.objectif);
     expect(e.part).toBe(10);
     expect(e.loyer).toBe(ETAT_DEFAUT.loyer);
+    const carte = decoderEtat("dp=99999&cm=lyon&tl=chateau");
+    expect([carte.departement, carte.communeCarte, carte.typeCarte]).toEqual(["", "", "appartement"]);
+    expect(decoderEtat("dp=971&cm=69383").departement).toBe("971");
     const f = decoderEtat("t=25&f=sci&e=livret&m=1000000&nv=luxe");
     expect(f.niveau).toBe("intermediaire");
     expect(f.tmi).toBe(ETAT_DEFAUT.tmi);

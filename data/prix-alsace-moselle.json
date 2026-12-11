@@ -57,6 +57,7 @@
     },
     {
       "code": "EMS",
+      "epci": "246700488",
       "nom": "Eurométropole de Strasbourg (ex-CUS)",
       "niveau": "intercommunalite",
       "parent": "67",
@@ -68,7 +69,43 @@
       "source": "Notaires de France – Chambre des notaires du Bas-Rhin, CID light 2025 T4",
       "url": "https://chambre-bas-rhin.notaires.fr/storage/file_manager_files/2026/04/cid-light67-2025t4.pdf",
       "note": "Associer les codes INSEE des 33 communes membres dans le script d'agrégation.",
-      "verifie_le": "2026-12-11"
+      "verifie_le": "2026-12-11",
+      "membres": [
+        "67001",
+        "67043",
+        "67049",
+        "67065",
+        "67118",
+        "67119",
+        "67124",
+        "67131",
+        "67137",
+        "67152",
+        "67182",
+        "67204",
+        "67212",
+        "67218",
+        "67247",
+        "67256",
+        "67267",
+        "67268",
+        "67296",
+        "67309",
+        "67326",
+        "67343",
+        "67350",
+        "67363",
+        "67365",
+        "67378",
+        "67389",
+        "67447",
+        "67471",
+        "67482",
+        "67506",
+        "67519",
+        "67551"
+      ],
+      "membres_source": "Contours administratifs Etalab, communes de l'EPCI 246700488 (extrait le 2026-12-11)"
     },
     {
       "code": "68224",
@@ -153,8 +190,8 @@
     "note": "Pas de trou ici : la carte des loyers couvre toute la France hors Mayotte, Alsace-Moselle comprise. Même source partout.",
     "source": "« Carte des loyers » – indicateurs de loyers d'annonce par commune en 2025 (ministère du Logement, ANIL), charges comprises, biens non meublés",
     "url": "https://www.data.gouv.fr/datasets/carte-des-loyers-indicateurs-de-loyers-dannonce-par-commune-en-2025",
-    "licence": "Non indiquée sur la page 2025 de data.gouv.fr (les millésimes précédents et les réutilisations citent la Licence Ouverte 2.0) : à vérifier.",
-    "a_verifier": true
+    "licence": "Licence Ouverte 2.0 (fiche data.gouv.fr du jeu, vérifiée le 2026-12-11). Mention obligatoire : « Estimations ANIL, à partir des données du Groupe SeLoger et de leboncoin ».",
+    "a_verifier": false
   },
   "cp_ajoutes": "Les codes postaux des communes (champ cp) servent seulement à retrouver la commune d'une annonce ; ils ne viennent pas des notaires."
 }

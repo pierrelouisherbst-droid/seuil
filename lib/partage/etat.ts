@@ -49,6 +49,10 @@ export interface EtatSimulation {
   moisEpargne: number;
   /** Prix du bien d'une annonce analysée (0 : pas d'annonce, on simule le budget maximal). */
   prixAnnonce: number;
+  /** Carte « où acheter » : département affiché ("" : pas encore choisi), commune choisie, type de bien. */
+  departement: string;
+  communeCarte: string;
+  typeCarte: "appartement" | "maison";
 }
 
 /**
@@ -84,6 +88,9 @@ export const ETAT_DEFAUT: EtatSimulation = {
   typeCredit: "aucun",
   moisEpargne: 0,
   prixAnnonce: 0,
+  departement: "",
+  communeCarte: "",
+  typeCarte: "appartement",
 };
 
 const criteres = baremes.scoreBanque.criteres;
@@ -140,10 +147,16 @@ const CLES: Record<keyof EtatSimulation, string> = {
   typeCredit: "tc",
   moisEpargne: "me",
   prixAnnonce: "pa",
+  departement: "dp",
+  communeCarte: "cm",
+  typeCarte: "tl",
 };
 
 const parmi = <T extends string | number>(v: string | null, liste: readonly T[], defaut: T): T =>
   (liste.find((x) => String(x) === v) ?? defaut) as T;
+
+/** Code (département, commune) gardé seulement s'il a la bonne forme ; sinon vide. */
+const motif = (v: string | null, re: RegExp) => (v !== null && re.test(v) ? v : "");
 
 function nombre(v: string | null, cle: CleNombre): number {
   const b = BORNES[cle];
@@ -185,6 +198,9 @@ export function decoderEtat(params: URLSearchParams | string): EtatSimulation {
     typeCredit: parmi(g("typeCredit"), ids(criteres.credits.niveaux), ETAT_DEFAUT.typeCredit),
     moisEpargne: parmi(g("moisEpargne"), MOIS_EPARGNE, ETAT_DEFAUT.moisEpargne),
     prixAnnonce: nombre(g("prixAnnonce"), "prixAnnonce"),
+    departement: motif(g("departement"), /^(\d{2}|2[AB]|97[1-4])$/),
+    communeCarte: motif(g("communeCarte"), /^(\d{2}|2[AB])\d{3}$/),
+    typeCarte: parmi(g("typeCarte"), ["appartement", "maison"] as const, ETAT_DEFAUT.typeCarte),
   };
 }
 
