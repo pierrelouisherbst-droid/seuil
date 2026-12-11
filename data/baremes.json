@@ -59,18 +59,21 @@
       "prochaine_maj": "Nouveaux seuils au 1er janvier 2027 : à remplacer dès leur publication."
     },
     "taux_assurance_annuel": {
-      "valeur": 0.003,
-      "note": "Hypothèse moyenne pour un jeune emprunteur, sur le capital initial. Rendre modifiable.",
-      "source": "Hypothèse Seuil",
+      "valeur": 0.0015,
+      "note": "Sur le capital initial. Ordre de grandeur d'une assurance en délégation pour un emprunteur de moins de 35 ans en bonne santé (environ 0,06 à 0,18 % par an) ; l'assurance de groupe d'une banque coûte souvent 0,30 % ou plus. Décidé avec Pierre-Louis le 11/12/2026 (0,30 % auparavant).",
+      "source": "Hypothèse Seuil, d'après les fourchettes publiées par meilleurtaux.com",
+      "url": "https://www.meilleurtaux.com/assurance-de-pret/",
       "verifie_le": "2026-12-11",
-      "a_verifier": true
+      "a_verifier": false,
+      "hypothese": true
     },
     "taux_garantie": {
       "valeur": 0.01,
       "note": "Caution ou hypothèque, ordre de grandeur. Rendre modifiable.",
       "source": "Hypothèse Seuil",
       "verifie_le": "2026-12-11",
-      "a_verifier": true
+      "a_verifier": false,
+      "hypothese": true
     },
     "seuil_travaux_duree_derogatoire": {
       "valeur": 0.10,
@@ -87,7 +90,8 @@
     "neuf":   { "valeur": 0.025 },
     "source": "Ordres de grandeur usuels, à remplacer par un calcul détaillé (droits de mutation du département + émoluments)",
     "verifie_le": "2026-12-11",
-    "a_verifier": true
+    "a_verifier": false,
+    "hypothese": true
   },
 
   "apport_conseille_pct": {
@@ -95,7 +99,8 @@
     "note": "Couvre frais de notaire et garantie dans l'ancien.",
     "source": "Hypothèse Seuil",
     "verifie_le": "2026-12-11",
-    "a_verifier": true
+    "a_verifier": false,
+    "hypothese": true
   },
 
   "score_banque": {
@@ -402,7 +407,8 @@
       "note": "Gain net à l'horizon : au-dessus de seuil_solide « Solide », au-dessus de seuil_correct « Correct », sinon « Fragile ». Seuils à affiner.",
       "source": "Hypothèse Seuil",
       "verifie_le": "2026-12-11",
-      "a_verifier": true
+      "a_verifier": false,
+      "hypothese": true
     },
     "hausse_loyers_defaut": {
       "valeur": 0.0157,
@@ -417,14 +423,16 @@
       "note": "Loyer de départ du comparatif acheter ou louer (exemple de la maquette), modifiable.",
       "source": "Hypothèse Seuil",
       "verifie_le": "2026-12-11",
-      "a_verifier": true
+      "a_verifier": false,
+      "hypothese": true
     },
     "rendement_placement_defaut": {
       "valeur": 0.04,
       "note": "Rendement annuel proposé par défaut dans le comparatif placement, modifiable par l'utilisateur.",
       "source": "Hypothèse Seuil",
       "verifie_le": "2026-12-11",
-      "a_verifier": true
+      "a_verifier": false,
+      "hypothese": true
     },
     "source": "Hypothèses Seuil, modifiables par l'utilisateur"
   },
@@ -434,6 +442,7 @@
     "note": "Pas en euros. Uniquement à l'affichage, jamais dans les calculs intermédiaires.",
     "source": "Hypothèse Seuil",
     "verifie_le": "2026-12-11",
-    "a_verifier": true
+    "a_verifier": false,
+    "hypothese": true
   }
 }

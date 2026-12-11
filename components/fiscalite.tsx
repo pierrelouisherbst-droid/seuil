@@ -23,6 +23,14 @@ export function BadgeAVerifier() {
   );
 }
 
+export function BadgeHypothese() {
+  return (
+    <span className="ml-2 inline-block rounded-full border border-border px-2 py-px align-middle text-[11px] font-semibold text-muted">
+      Hypothèse de Seuil
+    </span>
+  );
+}
+
 /** Ce que le calcul du bailleur privé suppose, dit franchement. */
 export function AvertissementBailleur({ bien }: { bien: "neuf" | "ancien" }) {
   const b = baremes.fiscalite.bailleurPrive;

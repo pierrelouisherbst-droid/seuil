@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ETAT_DEFAUT, MOIS_EPARGNE, decoderEtat, encoderEtat, type EtatSimulation } from "@/lib/partage/etat";
 import { financerPrix, projetLocatif, simuler } from "@/lib/partage/simulation";
 import { projectionLocative, baremes } from "@/lib/calcul";
+import { ASSURANCE_CAS_DE_TEST, avecAssuranceCasDeTest } from "./hypothesesCasDeTest";
 
 describe("État dans l'adresse", () => {
   it("l'état par défaut donne une adresse vide, et inversement", () => {
@@ -89,7 +90,25 @@ describe("État dans l'adresse", () => {
   });
 });
 
+describe("Assurance emprunteur par défaut", () => {
+  it("0,15 % par an : tu empruntes plus qu'avec les 0,30 % de cas-de-test.md, pour la même mensualité", () => {
+    expect(baremes.tauxAssuranceAnnuel).toBeLessThan(ASSURANCE_CAS_DE_TEST);
+    const avecDefaut = simuler(ETAT_DEFAUT);
+    const retablir = avecAssuranceCasDeTest();
+    const avecCasDeTest = simuler(ETAT_DEFAUT);
+    retablir();
+    expect(avecDefaut.mensualite).toBeCloseTo(avecCasDeTest.mensualite, 9);
+    expect(avecDefaut.credit.capital).toBeGreaterThan(avecCasDeTest.credit.capital);
+  });
+});
+
 describe("Simulation complète depuis l'état", () => {
+  let retablir: () => void;
+  beforeAll(() => {
+    retablir = avecAssuranceCasDeTest();
+  });
+  afterAll(() => retablir());
+
   it("l'état par défaut retrouve la première ligne de cas-de-test.md", () => {
     const s = simuler(ETAT_DEFAUT);
     expect(Math.abs(s.credit.capital - 153_472)).toBeLessThan(1);

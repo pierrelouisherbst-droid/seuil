@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { baremes } from "@/lib/calcul";
 import { construireDossier, texteStory } from "@/lib/partage/dossier";
 import { ETAT_DEFAUT } from "@/lib/partage/etat";
+import { avecAssuranceCasDeTest } from "./hypothesesCasDeTest";
 
 const espaces = (s: string) => s.replace(/[  ]/g, " ");
 const valeur = (d: ReturnType<typeof construireDossier>, section: string, libelle: string) =>
@@ -10,6 +11,8 @@ const date = new Date("2026-12-11T10:00:00");
 const url = "https://seuil.vercel.app/resultat/";
 
 describe("dossier pour la banque", () => {
+  const retablir = avecAssuranceCasDeTest();
+  afterAll(retablir);
   const d = construireDossier(ETAT_DEFAUT, { date, url });
 
   it("en-tête, lien de la simulation, mention et date des barèmes", () => {

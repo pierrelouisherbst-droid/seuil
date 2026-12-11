@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { BadgeAVerifier } from "@/components/fiscalite";
+import { BadgeAVerifier, BadgeHypothese } from "@/components/fiscalite";
 import { Mention, Retour, moisAnnee } from "@/components/ui";
 import { baremes, formatEuros, sourcesBaremes, type Profil } from "@/lib/calcul";
 
@@ -53,8 +53,9 @@ export default function CommentOnCalcule() {
       <h1 className="mt-[18px] font-display text-[32px] leading-[1.08] font-bold tracking-[-1px] lg:text-[44px]">Comment on calcule</h1>
       <p className="mt-2 text-[15px] text-muted">
         Tout tourne dans ton navigateur, avec des formules simples et des chiffres publics. Chaque valeur vient d&apos;un fichier où elle
-        porte sa source et sa date (dernière mise à jour le {jour(baremes.majGlobale)}). Celles marquées <BadgeAVerifier /> sont des
-        ordres de grandeur ou des hypothèses qu&apos;on revérifie.
+        porte sa source et sa date (dernière mise à jour le {jour(baremes.majGlobale)}). Celles marquées <BadgeHypothese /> sont des
+        choix de Seuil, faute de chiffre officiel. Celles marquées{" "}
+        <BadgeAVerifier /> attendent encore une confirmation.
       </p>
 
       <nav aria-label="Sommaire" className="mt-[18px]">
@@ -238,6 +239,7 @@ export default function CommentOnCalcule() {
                 <span className="flex flex-wrap items-center gap-2 font-semibold">
                   {s.chemin}
                   {s.aVerifier && <BadgeAVerifier />}
+                  {s.hypothese && <BadgeHypothese />}
                 </span>
                 <span className="text-muted">
                   {s.url ? <a href={s.url}>{s.source}</a> : s.source}

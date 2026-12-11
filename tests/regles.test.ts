@@ -63,7 +63,7 @@ describe("baremes.json", () => {
 
   it("expose les hypothèses de cas-de-test.md par défaut", () => {
     expect(baremes.tauxEndettementMax).toBe(0.35);
-    expect(baremes.tauxAssuranceAnnuel).toBe(0.003);
+    expect(baremes.tauxAssuranceAnnuel).toBe(0.0015);
     expect(baremes.tauxGarantie).toBe(0.01);
     expect(baremes.fraisNotaire).toEqual({ ancien: 0.075, neuf: 0.025 });
     expect(baremes.apportConseillePct).toBe(0.1);
