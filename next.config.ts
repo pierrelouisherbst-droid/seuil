@@ -4,6 +4,8 @@ import type { NextConfig } from "next";
 // cacheComponents et partialPrefetching ne sont pas compatibles avec output: 'export'.
 const nextConfig: NextConfig = {
   output: "export",
+  // /simulateur/ → simulateur/index.html : fonctionne sur n'importe quel hébergement statique
+  trailingSlash: true,
   images: { unoptimized: true },
   turbopack: {
     rules: {

@@ -52,7 +52,18 @@ const grilleTaux = Object.fromEntries(
 
 const st = brut.projections.stress_tests;
 
+/** Source affichée à côté du taux retenu, par profil. */
+const sourcesTaux = {
+  excellent: brut.credit.taux_par_profil.excellent.source,
+  moyen: brut.credit.taux_par_profil.moyen.source,
+  fragile: brut.credit.taux_par_profil.fragile.source,
+} satisfies Record<Profil, string>;
+
 export const baremes = {
+  /** Date de dernière mise à jour des barèmes (AAAA-MM-JJ). */
+  majGlobale: brut.maj_globale,
+  sourcesTaux,
+  sourceEndettement: brut.credit.taux_endettement_max.source,
   tauxEndettementMax: brut.credit.taux_endettement_max.valeur,
   dureeMaxAns: brut.credit.duree_max_ans.valeur,
   dureeMaxDerogatoireAns: brut.credit.duree_max_ans.exception.valeur,
