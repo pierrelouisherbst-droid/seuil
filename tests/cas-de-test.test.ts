@@ -16,6 +16,7 @@ import {
   type ProjetLocatif,
   type Scenario,
 } from "@/lib/calcul";
+import { pretLigne1 } from "./fixtures";
 
 const A_1_EURO = 1; // tolérance : écart strictement inférieur à 1 €
 const proche = (obtenu: number, attendu: number) =>
@@ -82,7 +83,7 @@ describe("Capacité d'emprunt et prix du bien", () => {
 });
 
 describe("Capital restant dû (153 472 € à 3,90 % sur 25 ans)", () => {
-  const pret = { capital: 153_472.04, tauxAnnuel: 0.039, dureeAns: 25 };
+  const pret = pretLigne1;
   it.each([
     { ans: 1, attendu: 149_772 },
     { ans: 5, attendu: 133_444 },

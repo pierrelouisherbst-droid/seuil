@@ -19,6 +19,7 @@ import {
   valeurPlacement,
   type ProjetLocatif,
 } from "@/lib/calcul";
+import { pretLigne1 } from "./fixtures";
 
 const projetType: ProjetLocatif = {
   prix: 155_000,
@@ -26,7 +27,7 @@ const projetType: ProjetLocatif = {
   apport: 15_000,
   loyerMensuel: 650,
   charges: { taxeFonciere: 900, copropriete: 600, assurancePno: 150 },
-  credit: { capital: 153_472.04, tauxAnnuel: 0.039, dureeAns: 25, tauxAssuranceAnnuel: 0.003 },
+  credit: { ...pretLigne1, tauxAssuranceAnnuel: 0.003 },
 };
 const central = { croissancePrixAnnuelle: 0.015, moisVacance: 1 };
 
@@ -100,7 +101,7 @@ describe("Taux et durée", () => {
   });
 
   it("le capital restant dû vaut le capital au départ et 0 à la fin", () => {
-    const pret = { capital: 153_472.04, tauxAnnuel: 0.039, dureeAns: 25 };
+    const pret = pretLigne1;
     expect(capitalRestantDu(pret, 0)).toBeCloseTo(pret.capital, 6);
     expect(capitalRestantDu(pret, 300)).toBeCloseTo(0, 6);
     expect(capitalRestantDu(pret, 360)).toBe(0);
@@ -149,7 +150,6 @@ describe("Stress tests", () => {
   const resultats = stressTests(projetType, central);
   const parId = Object.fromEntries(resultats.map((r) => [r.id, r]));
   const reference = projectionLocative(projetType, central).gainNet(10);
-  const effortRef = projectionLocative(projetType, central).effortAnnuel;
 
   it("propose les quatre chocs de CLAUDE.md", () => {
     expect(resultats.map((r) => r.id)).toEqual(["vacance", "taxe-fonciere", "travaux", "baisse-prix"]);
@@ -159,12 +159,16 @@ describe("Stress tests", () => {
     for (const r of resultats) expect(r.gainNet10).toBeLessThan(reference);
   });
 
+  it("effort de référence (central) : 4 580 € à 1 € près, comme dans cas-de-test.md", () => {
+    expect(Math.abs(projectionLocative(projetType, central).effortAnnuel - 4580)).toBeLessThan(1);
+  });
+
   it("vacance +3 mois : effort annuel +1 950 €", () => {
-    expect(parId.vacance.projection.effortAnnuel - effortRef).toBeCloseTo(3 * 650, 6);
+    expect(Math.abs(parId.vacance.projection.effortAnnuel - 4580 - 3 * 650)).toBeLessThan(1);
   });
 
   it("taxe foncière +30 % : 270 €/an de plus", () => {
-    expect(parId["taxe-fonciere"].projection.effortAnnuel - effortRef).toBeCloseTo(270, 6);
+    expect(Math.abs(parId["taxe-fonciere"].projection.effortAnnuel - 4580 - 270)).toBeLessThan(1);
   });
 
   it("travaux de 8 000 € en année 3 : rien avant, −8 000 € à partir de l'année 3", () => {
