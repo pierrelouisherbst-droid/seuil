@@ -1,4 +1,5 @@
 /** Immobilier ou placement : même apport et même effort mensuel, placés à un rendement choisi. */
+import { baremes } from "./baremes";
 import type { ProjectionLocative } from "./locatif";
 
 export interface EntreePlacement {
@@ -45,4 +46,44 @@ export function comparatifPlacement(
   const ligne = projection.annees.find((a) => a.annee === e.horizonAns);
   if (!ligne) throw new RangeError(`Horizon ${e.horizonAns} ans hors de la projection.`);
   return { placement, valeurNetteBien: ligne.valeurNette, ecart: placement - ligne.valeurNette };
+}
+
+export type Enveloppe = "compte-titres" | "assurance-vie";
+
+/**
+ * Placement après impôts, à la sortie : on y verse l'apport (et le mobilier en LMNP) au départ,
+ * puis chaque mois l'effort après impôts du bien. Compte-titres : flat tax sur les gains.
+ * Assurance-vie de plus de 8 ans : abattement puis taux réduit, prélèvements sociaux sur tout le gain.
+ */
+export function placementApresImpots(
+  e: {
+    capitalInitial: number;
+    /** Effort de chaque année (1 = première), versé par douzièmes. */
+    effortAnnee: (annee: number) => number;
+    rendementAnnuel: number;
+    horizonAns: number;
+    enveloppe: Enveloppe;
+    couple: boolean;
+  },
+  f: typeof baremes.fiscalite = baremes.fiscalite,
+): { brut: number; verse: number; impot: number; net: number } {
+  const r = tauxMensuelEquivalent(e.rendementAnnuel);
+  let v = e.capitalInitial;
+  let verse = e.capitalInitial;
+  for (let a = 1; a <= e.horizonAns; a++) {
+    const m = e.effortAnnee(a) / 12;
+    for (let k = 0; k < 12; k++) v = v * (1 + r) + m;
+    verse += e.effortAnnee(a);
+  }
+  const gains = Math.max(0, v - verse);
+  let impot: number;
+  if (e.enveloppe === "compte-titres") {
+    impot = gains * f.placement.pfuCompteTitres;
+  } else {
+    const av = f.placement.assuranceVie;
+    if (e.horizonAns < av.dureeMinAns) throw new RangeError(`Assurance-vie : fiscalité calculée à partir de ${av.dureeMinAns} ans.`);
+    const abattement = e.couple ? av.abattementCouple : av.abattementSeul;
+    impot = Math.max(0, gains - abattement) * av.tauxIr + gains * av.ps;
+  }
+  return { brut: v, verse, impot, net: v - impot };
 }

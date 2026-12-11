@@ -7,3 +7,5 @@ export * from "./stress";
 export * from "./placement";
 export * from "./arrondis";
 export * from "./usure";
+export * from "./fiscalite";
+export * from "./acheterLouer";

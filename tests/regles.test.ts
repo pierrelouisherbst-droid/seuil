@@ -264,11 +264,14 @@ describe("Coût du crédit, TAEG et usure", () => {
     expect(r.depasse).toBe(true);
   });
 
-  it("pas de seuil connu sous 20 ans : on ne conclut pas", async () => {
-    const { verifierUsure } = await import("@/lib/calcul");
+  it("le seuil suit la durée : 4,09 % sous 10 ans, 4,68 % de 10 à 20 ans, 5,40 % au-delà", async () => {
+    const { seuilUsure, verifierUsure } = await import("@/lib/calcul");
+    expect(seuilUsure(7)).toBeCloseTo(0.0409, 12);
+    expect(seuilUsure(15)).toBeCloseTo(0.0468, 12);
+    expect(seuilUsure(20)).toBeCloseTo(0.054, 12);
     const r = verifierUsure({ capital: 100_000, mensualite: 800, mois: 180, fraisInitiaux: 1000, dureeAns: 15 });
-    expect(r.seuil).toBeNull();
-    expect(r.depasse).toBeNull();
+    expect(r.seuil).toBeCloseTo(0.0468, 12);
+    expect(r.depasse).toBe(true); // 800 €/mois sur 15 ans pour 99 000 € reçus : bien au-dessus de 4,68 %
   });
 });
 

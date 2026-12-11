@@ -31,22 +31,25 @@ export function taegActuariel(e: EntreeTaeg): number {
 }
 
 /**
- * Seuil de l'usure applicable à la durée. Seul le seuil « 20 ans et plus » est
- * dans les barèmes : pour une durée plus courte, on renvoie null (seuil inconnu).
+ * Seuil de l'usure applicable à la durée du prêt (trois catégories de la Banque de France).
  */
-export function seuilUsure(dureeAns: number, b: Pick<typeof baremes, "tauxUsure20AnsEtPlus"> = baremes): number | null {
-  return dureeAns >= 20 ? b.tauxUsure20AnsEtPlus : null;
+export function seuilUsure(
+  dureeAns: number,
+  b: Pick<typeof baremes, "tauxUsure20AnsEtPlus" | "tauxUsure10A20Ans" | "tauxUsureMoins10Ans"> = baremes,
+): number {
+  if (dureeAns >= 20) return b.tauxUsure20AnsEtPlus;
+  if (dureeAns >= 10) return b.tauxUsure10A20Ans;
+  return b.tauxUsureMoins10Ans;
 }
 
 export interface ResultatUsure {
   taeg: number;
-  seuil: number | null;
-  /** null si le seuil de cette durée n'est pas connu. */
-  depasse: boolean | null;
+  seuil: number;
+  depasse: boolean;
 }
 
 export function verifierUsure(e: EntreeTaeg & { dureeAns: number }): ResultatUsure {
   const taeg = taegActuariel(e);
   const seuil = seuilUsure(e.dureeAns);
-  return { taeg, seuil, depasse: seuil === null ? null : taeg > seuil };
+  return { taeg, seuil, depasse: taeg > seuil };
 }

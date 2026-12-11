@@ -37,6 +37,24 @@
       "a_verifier": true,
       "frequence_maj": "trimestrielle"
     },
+    "taux_usure_moins_10_ans": {
+      "valeur": 4.09,
+      "periode": "1er octobre au 31 décembre 2026",
+      "source": "Banque de France, tableau des taux d'usure T4 2026 (lu via un moteur de recherche, site officiel non accessible depuis l'environnement de développement)",
+      "url": "https://www.banque-france.fr/fr/statistiques/taux-et-cours/taux-dusure-2026-q4",
+      "verifie_le": "2026-12-11",
+      "a_verifier": true,
+      "frequence_maj": "trimestrielle"
+    },
+    "taux_usure_10_a_20_ans": {
+      "valeur": 4.68,
+      "periode": "1er octobre au 31 décembre 2026",
+      "source": "Banque de France, cité par meilleureassu.com et hagnere-patrimoine.fr",
+      "url": "https://meilleureassu.com/blog/taux-usure-q4-2026-banque-france.html",
+      "verifie_le": "2026-12-11",
+      "a_verifier": true,
+      "frequence_maj": "trimestrielle"
+    },
     "taux_assurance_annuel": {
       "valeur": 0.003,
       "note": "Hypothèse moyenne pour un jeune emprunteur, sur le capital initial. Rendre modifiable.",
@@ -110,19 +128,41 @@
     "micro_foncier": {
       "abattement": 0.30,
       "plafond_recettes": 15000,
-      "note": "Le budget 2026 devait améliorer ce régime : vérifier les paramètres définitifs de la loi de finances 2026.",
+      "note": "Inchangé par la loi de finances 2026 (loi n° 2026-103) selon la majorité des sources ; quelques sites annoncent 50 % / 30 000 €, contredits par les autres.",
+      "source": "impots-pratique.fr, hagnere-patrimoine.fr, investissement-locatif.com",
+      "url": "https://impots-pratique.fr/immobilier/abattement-micro-foncier/",
+      "verifie_le": "2026-12-11",
+      "a_verifier": true
+    },
+    "deficit_foncier": {
+      "plafond_revenu_global": 10700,
+      "report_ans": 10,
+      "note": "Part du déficit hors intérêts d'emprunt imputable sur le revenu global (art. 156, I-3° du CGI). Le reste, et la part due aux intérêts, se reporte sur les revenus fonciers des 10 années suivantes. Plafond majoré de 21 400 € (rénovation énergétique) non retenu : sources en désaccord sur sa date de fin.",
+      "source": "Article 156 du CGI, d'après meilleurtaux.com, cosnier-finance.fr, edilos.fr",
+      "url": "https://placement.meilleurtaux.com/placement-financier/defiscalisation/deficit-foncier.html",
+      "verifie_le": "2026-12-11",
       "a_verifier": true
     },
     "micro_bic_longue_duree": {
       "abattement": 0.50,
       "plafond_recettes": 83600,
-      "source": "investissement-locatif.com, d'après la loi de finances 2026",
+      "source": "investissement-locatif.com, d'après la loi de finances 2026 ; confirmé par actual-immo.fr et foncia.com",
       "url": "https://www.investissement-locatif.com/lmnp-2026.html",
+      "verifie_le": "2026-12-11",
       "a_verifier": true
     },
     "lmnp_reel": {
       "note": "Amortissement du bien possible. Depuis la loi de finances 2025, les amortissements sont réintégrés dans le calcul de la plus-value à la revente (sauf résidences étudiantes, seniors, EHPAD).",
       "url": "https://www.trackstone.fr/blog/finance/lmnp-2026",
+      "amortissement": {
+        "part_terrain": 0.15,
+        "duree_bati_ans": 30,
+        "duree_mobilier_ans": 7,
+        "mobilier_defaut": 5000,
+        "note": "Pas une règle légale : usage comptable (terrain 10 à 20 % du prix, bâti 25 à 30 ans, mobilier 5 à 10 ans). Valeurs prudentes retenues. Le mobilier est modifiable à l'écran."
+      },
+      "source": "Hypothèse Seuil, d'après l-expert-comptable.com et investissement-locatif.com",
+      "verifie_le": "2026-12-11",
       "a_verifier": true
     },
     "statut_bailleur_prive": {
@@ -131,6 +171,59 @@
         "https://formation.lefebvre-dalloz.fr/actualite/budget-2026-le-statut-du-bailleur-prive-adopte",
         "https://www.investissement-locatif.com/budget-2026-ce-qui-change-pour-les-proprietaires.html"
       ],
+      "a_verifier": true
+    }
+  },
+
+  "tranches_marginales": {
+    "valeur": [0, 0.11, 0.30, 0.41, 0.45],
+    "note": "Taux du barème de l'impôt sur le revenu. L'utilisateur choisit sa tranche ; on l'applique aux revenus du bien.",
+    "source": "Barème progressif de l'impôt sur le revenu (art. 197 du CGI)",
+    "verifie_le": "2026-12-11",
+    "a_verifier": true
+  },
+
+  "plus_value_immobiliere": {
+    "taux_ir": 0.19,
+    "abattement_ir": [
+      { "de_annee": 6, "a_annee": 21, "taux_par_an": 0.06 },
+      { "de_annee": 22, "a_annee": 22, "taux_par_an": 0.04 }
+    ],
+    "abattement_ps": [
+      { "de_annee": 6, "a_annee": 21, "taux_par_an": 0.0165 },
+      { "de_annee": 22, "a_annee": 22, "taux_par_an": 0.016 },
+      { "de_annee": 23, "a_annee": 30, "taux_par_an": 0.09 }
+    ],
+    "forfait_frais_acquisition": 0.075,
+    "forfait_travaux": 0.15,
+    "forfait_travaux_apres_ans": 5,
+    "surtaxe_seuil": 50000,
+    "note": "Taux de prélèvements sociaux : fiscalite_locative.prelevements_sociaux.plus_values_immobilieres. Surtaxe (2 à 6 %) au-delà du seuil non calculée : signalée à l'écran. Taux d'abattement, forfaits et surtaxe : de mémoire, non confirmés par la recherche.",
+    "source": "Art. 150 VC du CGI ; economie.gouv.fr (19 % + 17,2 %), service-public.gouv.fr F10864 (exonération à 22 et 30 ans)",
+    "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10864/1",
+    "verifie_le": "2026-12-11",
+    "a_verifier": true
+  },
+
+  "fiscalite_placement": {
+    "compte_titres_pfu": {
+      "valeur": 0.314,
+      "note": "12,8 % d'impôt + 18,6 % de prélèvements sociaux (CSG portée de 9,2 % à 10,6 % au 1er janvier 2026).",
+      "source": "LFSS 2026, d'après legifiscal.fr et euodia.fr",
+      "url": "https://www.legifiscal.fr/actualites-fiscales/4369-janvier-2026-hausse-csg-appliquera-certains-placements-financiers.html",
+      "verifie_le": "2026-12-11",
+      "a_verifier": true
+    },
+    "assurance_vie_8_ans": {
+      "abattement_seul": 4600,
+      "abattement_couple": 9200,
+      "taux_ir": 0.075,
+      "prelevements_sociaux": 0.172,
+      "duree_min_ans": 8,
+      "note": "Taux réduit de 7,5 % dans la limite de 150 000 € de versements. Prélèvements sociaux non concernés par la hausse de CSG 2026.",
+      "source": "Fiche service-public (avril 2026) reprise par justice.fr ; selectra.info ; luxembourg-assurancevie.com",
+      "url": "https://www.justice.fr/fiche/impot-revenu-imposes-revenus-contrat-assurance-vie",
+      "verifie_le": "2026-12-11",
       "a_verifier": true
     }
   },
@@ -159,6 +252,21 @@
     "indice_solidite": {
       "valeur": { "seuil_solide": 20000, "seuil_correct": 0, "horizon_ans": 10 },
       "note": "Gain net à l'horizon : au-dessus de seuil_solide « Solide », au-dessus de seuil_correct « Correct », sinon « Fragile ». Seuils à affiner.",
+      "source": "Hypothèse Seuil",
+      "verifie_le": "2026-12-11",
+      "a_verifier": true
+    },
+    "hausse_loyers_defaut": {
+      "valeur": 0.0157,
+      "note": "Hausse annuelle du loyer du locataire dans le comparatif acheter ou louer : dernière variation annuelle de l'IRL (T3 2026 : 148,06).",
+      "source": "INSEE, IRL du 3e trimestre 2026 publié le 15/10/2026, d'après locataire.org et batirama.com",
+      "url": "https://locataire.org/outils/irl/2026-t3/",
+      "verifie_le": "2026-12-11",
+      "a_verifier": true
+    },
+    "loyer_actuel_defaut": {
+      "valeur": 600,
+      "note": "Loyer de départ du comparatif acheter ou louer (exemple de la maquette), modifiable.",
       "source": "Hypothèse Seuil",
       "verifie_le": "2026-12-11",
       "a_verifier": true

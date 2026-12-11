@@ -104,12 +104,8 @@ export default function Resultat() {
                 <p className="border-t border-border pt-3 text-[13px] text-muted">
                   Taux total du crédit (TAEG, assurance et garantie comprises) :{" "}
                   <span className="text-text tabular-nums">{pct(s.usure.taeg, 2)}</span>
-                  {s.usure.seuil !== null && (
-                    <>
-                      {" "}
-                      · plafond légal (taux d&apos;usure, {baremes.periodeUsure}) : {pct(s.usure.seuil, 2)}
-                    </>
-                  )}
+                  {" "}
+                  · plafond légal (taux d&apos;usure, {baremes.periodeUsure}) : {pct(s.usure.seuil, 2)}
                 </p>
               )}
             </Carte>
@@ -121,7 +117,7 @@ export default function Resultat() {
               <div>
                 <p className="font-semibold text-data-orange">Ton taux total dépasse le taux d&apos;usure</p>
                 <p className="mt-1">
-                  {pct(s.usure.taeg, 2)} au lieu de {pct(s.usure.seuil ?? 0, 2)} maximum : la banque n&apos;a pas le droit de te
+                  {pct(s.usure.taeg, 2)} au lieu de {pct(s.usure.seuil, 2)} maximum : la banque n&apos;a pas le droit de te
                   prêter à ces conditions. Pour passer sous le plafond, fais baisser l&apos;assurance (tu peux en choisir une autre
                   que celle de la banque), négocie le taux ou raccourcis la durée.
                 </p>
