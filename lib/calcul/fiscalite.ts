@@ -2,14 +2,17 @@
  * Fiscalité du locatif, année par année, et imposition à la revente.
  * Méthode validée par Pierre-Louis (étape 3) : on applique la tranche marginale (TMI)
  * de l'utilisateur aux revenus du bien, plus les prélèvements sociaux du régime.
- * Bailleur privé : pas encore calculé (paramètres à compléter dans les barèmes).
+ * Bailleur privé (loi de finances 2026) : paramètres fournis par Pierre-Louis, à vérifier ;
+ * les points que les sources ne tranchent pas sont réglés de façon prudente (voir impotsBailleurPrive).
  */
 import { baremes, type Scenario } from "./baremes";
 import { assuranceMensuelle, capitalRestantDu, mensualiteHorsAssurance } from "./credit";
 import { projectionLocative, totalCharges, type OptionsProjection, type ProjetLocatif } from "./locatif";
 
 type Fisc = typeof baremes.fiscalite;
-export type Regime = "vide" | "lmnp";
+export type Regime = "vide" | "lmnp" | "bailleur";
+/** Niveau de loyer du statut du bailleur privé. */
+export type NiveauLoyer = "intermediaire" | "social" | "tres_social";
 export type Option = "micro" | "reel";
 
 export interface EntreeFiscale {
@@ -18,6 +21,9 @@ export interface EntreeFiscale {
   tmi: number;
   /** LMNP : prix du mobilier acheté au départ. */
   mobilier?: number;
+  /** Bailleur privé : niveau de loyer (intermédiaire par défaut) et type de bien (ancien par défaut). */
+  niveau?: NiveauLoyer;
+  bien?: "neuf" | "ancien";
 }
 
 /** Montant qui se reporte sur les années suivantes, avec son année d'origine (pour l'expiration). */
@@ -156,6 +162,51 @@ export function impotsLmnpReel(
   return { impots, amortissementsBatiDeduits };
 }
 
+/** Bailleur privé : amortissement annuel = base × taux (selon neuf / ancien et niveau), plafonné par foyer. */
+export function amortissementBailleurPrive(
+  e: { prix: number; bien: "neuf" | "ancien"; niveau: NiveauLoyer },
+  f: Fisc = baremes.fiscalite,
+): number {
+  const b = f.bailleurPrive;
+  return Math.min(e.prix * b.baseAmortissable * b.taux[e.bien][e.niveau], b.plafondAnnuel[e.niveau]);
+}
+
+/**
+ * Bailleur privé : location vide au réel (déficit foncier comme en vide), plus l'amortissement annuel.
+ * Choix prudents (à vérifier) : l'amortissement ne réduit que le revenu foncier positif, après les
+ * déficits reportés ; sa part non utilisée est perdue. Renvoie aussi le cumul déduit (réintégré à la revente).
+ */
+export function impotsBailleurPrive(
+  flux: FluxAnnee[],
+  tmi: number,
+  amortissementAnnuel: number,
+  f: Fisc = baremes.fiscalite,
+): { impots: number[]; amortissementsDeduits: number[] } {
+  let reports: Report[] = [];
+  let cumul = 0;
+  const impots: number[] = [];
+  const amortissementsDeduits: number[] = [];
+  for (const a of flux) {
+    reports = purger(reports, a.annee, f.deficitFoncier.reportAns);
+    const autres = a.assurancePret + a.charges + a.travaux;
+    const resultat = a.loyers - a.interets - autres;
+    if (resultat >= 0) {
+      const apresReports = resultat - consommerReports(reports, resultat);
+      const deduit = Math.min(apresReports, amortissementAnnuel);
+      cumul += deduit;
+      impots.push((apresReports - deduit) * (tmi + f.psFoncier));
+    } else {
+      const partInterets = Math.max(0, a.interets - a.loyers);
+      const partAutres = -resultat - partInterets;
+      const imputable = Math.min(partAutres, f.deficitFoncier.plafondRevenuGlobal);
+      reports.push({ annee: a.annee, montant: partInterets + partAutres - imputable });
+      impots.push(-imputable * tmi);
+    }
+    amortissementsDeduits.push(cumul);
+  }
+  return { impots, amortissementsDeduits };
+}
+
 /** Abattement pour durée de détention (fraction, plafonnée à 1). */
 export function abattementDetention(annees: number, bareme: readonly { de_annee: number; a_annee: number; taux_par_an: number }[]): number {
   let total = 0;
@@ -196,6 +247,8 @@ export interface AnneeApresImpots {
   impot: number;
   impotPlusValue: number;
   surtaxePossible: boolean;
+  /** Bailleur privé : revente avant la fin de l'engagement, l'avantage fiscal est repris. */
+  avantagePerdu: boolean;
   effortApresImpots: number;
   gainNet: number;
 }
@@ -206,6 +259,8 @@ export interface ProjectionApresImpots {
   option: Option;
   totaux: Partial<Record<Option, number>>;
   mobilier: number;
+  /** Bailleur privé : amortissement annuel retenu (0 sinon). */
+  amortissementAnnuel: number;
   impotAnnee: (annee: number) => number;
   effortApresImpots: (annee: number) => number;
   gainNet: (annee: number) => number;
@@ -226,8 +281,19 @@ export function projectionApresImpots(
   const mobilier = fisc.regime === "lmnp" ? (fisc.mobilier ?? f.amortissement.mobilierDefaut) : 0;
 
   const somme = (t: number[]) => t.reduce((s, v) => s + v, 0);
-  let candidats: { option: Option; impots: number[]; amort?: number[] }[];
-  if (fisc.regime === "vide") {
+  let candidats: { option: Option; impots: number[]; amort?: number[] }[] = [];
+  /** Bailleur privé : impôts à retenir si tu revends avant la fin de l'engagement (avantage perdu). */
+  let sansAvantage: number[] | null = null;
+  let amortissementAnnuel = 0;
+  if (fisc.regime === "bailleur") {
+    amortissementAnnuel = amortissementBailleurPrive(
+      { prix: projet.prix, bien: fisc.bien ?? "ancien", niveau: fisc.niveau ?? "intermediaire" },
+      f,
+    );
+    const bp = impotsBailleurPrive(flux, fisc.tmi, amortissementAnnuel, f);
+    candidats = [{ option: "reel", impots: bp.impots, amort: bp.amortissementsDeduits }];
+    sansAvantage = impotsFoncierReel(flux, fisc.tmi, f);
+  } else if (fisc.regime === "vide") {
     const micro = impotsMicroFoncier(flux, fisc.tmi, f);
     candidats = [...(micro ? [{ option: "micro" as const, impots: micro }] : []), { option: "reel", impots: impotsFoncierReel(flux, fisc.tmi, f) }];
   } else {
@@ -259,13 +325,23 @@ export function projectionApresImpots(
             },
             f,
           );
+    // Revente avant la fin de l'engagement : impôt recalculé sans amortissement (rien à réintégrer).
+    const rompu = sansAvantage !== null && y > 0 && y < f.bailleurPrive.engagementAns;
+    const cumulRetenu = rompu ? sansAvantage!.slice(0, y).reduce((t, v) => t + v, 0) : cumul;
+    const pvRetenue = rompu
+      ? impotPlusValue(
+          { prixAchat: projet.prix, fraisNotaire: projet.fraisNotaire, valeurVente: avant.annees[y].valeur, anneesDetention: y },
+          f,
+        )
+      : pv;
     annees.push({
       annee: y,
       impot,
-      impotPlusValue: pv.impot,
-      surtaxePossible: pv.surtaxePossible,
+      impotPlusValue: pvRetenue.impot,
+      surtaxePossible: pvRetenue.surtaxePossible,
+      avantagePerdu: rompu,
       effortApresImpots: y === 0 ? 0 : avant.effortAnnee(y) + impot,
-      gainNet: avant.annees[y].gainNet - cumul - pv.impot - mobilier,
+      gainNet: avant.annees[y].gainNet - cumulRetenu - pvRetenue.impot - mobilier,
     });
   }
   return {
@@ -273,6 +349,7 @@ export function projectionApresImpots(
     option: choisi.option,
     totaux,
     mobilier,
+    amortissementAnnuel,
     impotAnnee: (y) => annees[y].impot,
     effortApresImpots: (y) => annees[y].effortApresImpots,
     gainNet: (y) => annees[y].gainNet,

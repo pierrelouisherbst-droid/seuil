@@ -5,6 +5,8 @@
 import { describe, expect, it } from "vitest";
 import {
   abattementDetention,
+  amortissementBailleurPrive,
+  impotsBailleurPrive,
   acheterOuLouer,
   baremes,
   capitalRestantDu,
@@ -309,5 +311,71 @@ describe("Acheter ou rester locataire", () => {
     const court = { ...entree, pret: { ...credit, dureeAns: 2 }, horizonAns: 4 };
     const r = acheterOuLouer(court);
     expect(r.annees).toHaveLength(5);
+  });
+});
+
+describe("Bailleur privé (loi de finances 2026, paramètres à vérifier)", () => {
+  const bp = baremes.fiscalite.bailleurPrive;
+
+  it("paramètres chargés tels que fournis", () => {
+    expect(bp.baseAmortissable).toBe(0.8);
+    expect(bp.taux.neuf).toEqual({ intermediaire: 0.035, social: 0.045, tres_social: 0.055 });
+    expect(bp.taux.ancien).toEqual({ intermediaire: 0.03, social: 0.035, tres_social: 0.04 });
+    expect(bp.plafondAnnuel).toEqual({ intermediaire: 8000, social: 10_000, tres_social: 12_000 });
+    expect(bp.engagementAns).toBe(9);
+    expect(bp.seuilTravauxAncien).toBe(0.3);
+  });
+
+  it("amortissement = 80 % du prix × taux, plafonné par foyer", () => {
+    expect(amortissementBailleurPrive({ prix: 155_000, bien: "ancien", niveau: "intermediaire" })).toBeCloseTo(155_000 * 0.8 * 0.03, 9);
+    expect(amortissementBailleurPrive({ prix: 155_000, bien: "neuf", niveau: "tres_social" })).toBeCloseTo(155_000 * 0.8 * 0.055, 9);
+    expect(amortissementBailleurPrive({ prix: 400_000, bien: "neuf", niveau: "intermediaire" })).toBe(8000);
+  });
+
+  it("l'amortissement réduit le revenu foncier positif, sans créer de déficit ; le reste est perdu", () => {
+    const flux = [
+      { annee: 1, loyers: 10_000, interets: 0, assurancePret: 0, charges: 2000, travaux: 0 },
+      { annee: 2, loyers: 5000, interets: 0, assurancePret: 0, charges: 2000, travaux: 0 },
+    ];
+    const r = impotsBailleurPrive(flux, 0.3, 4000);
+    expect(r.impots[0]).toBeCloseTo((8000 - 4000) * (0.3 + 0.172), 9);
+    expect(r.impots[1]).toBe(0); // 3 000 de résultat, 3 000 d'amortissement utilisés, 1 000 perdus
+    expect(r.amortissementsDeduits).toEqual([4000, 7000]);
+  });
+
+  it("en déficit, même règle que la location vide au réel", () => {
+    const flux = fluxFiscaux(projet, central, {}, 1);
+    expect(impotsBailleurPrive(flux, 0.11, 3720).impots[0]).toBeCloseTo(impotsFoncierReel(flux, 0.11)[0], 9);
+  });
+
+  it("projection : option réel seule, amortissement exposé, ancien intermédiaire par défaut", () => {
+    const p = projectionApresImpots(avec({ loyerMensuel: 1100 }), central, { horizonAns: 10 }, { regime: "bailleur", tmi: 0.3 });
+    expect(p.option).toBe("reel");
+    expect(Object.keys(p.totaux)).toEqual(["reel"]);
+    expect(p.amortissementAnnuel).toBeCloseTo(155_000 * 0.8 * 0.03, 9);
+    expect(p.mobilier).toBe(0);
+  });
+
+  it("revente avant 9 ans : avantage perdu, impôts recalculés comme en location vide au réel", () => {
+    const pr = avec({ loyerMensuel: 1100 });
+    const p = projectionApresImpots(pr, central, { horizonAns: 10 }, { regime: "bailleur", tmi: 0.3, bien: "neuf", niveau: "social" });
+    const vide = impotsFoncierReel(fluxFiscaux(pr, central, {}, 10), 0.3);
+    const avant = projectionLocative(pr, central, { horizonAns: 10 });
+    for (const y of [1, 5, 8]) {
+      expect(p.annees[y].avantagePerdu).toBe(true);
+      const pv = impotPlusValue({ prixAchat: 155_000, fraisNotaire: 0.075, valeurVente: avant.annees[y].valeur, anneesDetention: y });
+      expect(p.gainNet(y)).toBeCloseTo(avant.gainNet(y) - vide.slice(0, y).reduce((t, v) => t + v, 0) - pv.impot, 6);
+    }
+    expect(p.annees[9].avantagePerdu).toBe(false);
+    // à 10 ans, l'avantage est acquis : moins d'impôts cumulés qu'en vide au réel
+    const cumulBp = p.annees.slice(1).reduce((t, a) => t + a.impot, 0);
+    expect(cumulBp).toBeLessThan(vide.reduce((t, v) => t + v, 0));
+    expect(p.annees[10].avantagePerdu).toBe(false);
+  });
+
+  it("les autres régimes ne sont jamais marqués « avantage perdu »", () => {
+    const p = projectionApresImpots(projet, central, { horizonAns: 10 }, { regime: "vide", tmi: 0.3 });
+    expect(p.annees.some((a) => a.avantagePerdu)).toBe(false);
+    expect(p.amortissementAnnuel).toBe(0);
   });
 });

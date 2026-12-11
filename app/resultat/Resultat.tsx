@@ -18,6 +18,7 @@ import {
   projectionLocative,
 } from "@/lib/calcul";
 import { BORNES, TRANCHES_PCT } from "@/lib/partage/etat";
+import { AvertissementBailleur, BadgeAVerifier, NIVEAUX, NOMS_REGIMES } from "@/components/fiscalite";
 import { projetLocatif, simuler } from "@/lib/partage/simulation";
 
 const centaine = (v: number) => Math.round(v / 100) * 100;
@@ -53,10 +54,15 @@ export default function Resultat() {
   );
   const regimes = useMemo(
     () =>
-      (["vide", "lmnp"] as const).map((regime) =>
-        projectionApresImpots(projet, baremes.scenarios.central, { horizonAns: 10 }, { regime, tmi: etat.tmi / 100, mobilier: etat.mobilier }),
+      (["vide", "lmnp", "bailleur"] as const).map((regime) =>
+        projectionApresImpots(
+          projet,
+          baremes.scenarios.central,
+          { horizonAns: 10 },
+          { regime, tmi: etat.tmi / 100, mobilier: etat.mobilier, niveau: etat.niveau, bien: etat.bien },
+        ),
       ),
-    [projet, etat.tmi, etat.mobilier],
+    [projet, etat.tmi, etat.mobilier, etat.niveau, etat.bien],
   );
   const capacite = arrondirCapacite(s.credit.capital);
   const revenusFoyer = etat.revenus + (etat.duo ? etat.revenus2 : 0);
@@ -254,9 +260,14 @@ export default function Resultat() {
                   {regimes.map((r) => (
                     <div key={r.regime} className="flex justify-between gap-3 border-t border-border py-2.5 text-sm first:border-0 first:pt-0">
                       <dt>
-                        <p className="font-semibold">{r.regime === "vide" ? "Location vide" : "Meublé (LMNP)"}</p>
+                        <p className="font-semibold">
+                          {NOMS_REGIMES[r.regime]}
+                          {r.regime === "bailleur" && <BadgeAVerifier />}
+                        </p>
                         <p className="text-[13px] text-muted">
-                          {r.regime === "vide"
+                          {r.regime === "bailleur"
+                            ? `Loyer ${NIVEAUX[etat.niveau].toLowerCase()}, amortissement ${formatEuros(Math.round(r.amortissementAnnuel))}/an, 9 ans de location`
+                            : r.regime === "vide"
                             ? r.option === "micro"
                               ? "Micro-foncier, le plus avantageux ici"
                               : "Réel, le plus avantageux ici"
@@ -278,18 +289,12 @@ export default function Resultat() {
                       </dd>
                     </div>
                   ))}
-                  <div className="flex justify-between gap-3 border-t border-border py-2.5 text-sm">
-                    <dt>
-                      <p className="font-semibold">Bailleur privé</p>
-                      <p className="text-[13px] text-muted">Nouveau statut 2026 : neuf, ou ancien avec travaux</p>
-                    </dt>
-                    <dd className="text-right text-[13px] text-muted">Pas encore calculé : paramètres officiels en attente</dd>
-                  </div>
                 </dl>
                 <p className="text-[13px] text-muted">
                   Scénario central, revente à 10 ans, impôt sur la plus-value compris. Le loyer meublé est supposé égal au loyer vide : en
                   vrai il est souvent un peu plus haut. Détail année par année dans les projections.
                 </p>
+                <AvertissementBailleur bien={etat.bien} />
               </div>
               <BoutonLien href={`/projections/${requete}`} className="w-full">
                 Voir les rendements sur 1, 5 et 10 ans

@@ -166,12 +166,28 @@
       "a_verifier": true
     },
     "statut_bailleur_prive": {
-      "note": "Créé par la loi de finances 2026 (loi n° 2026-103). Location vide, amortissement des revenus fonciers (environ 3 % à 5,5 % selon la source). Neuf achevé après le 1er janvier 2026 (RE2020) ou ancien avec au moins 20 % de travaux. Plafonds de loyer : à compléter.",
-      "urls": [
-        "https://formation.lefebvre-dalloz.fr/actualite/budget-2026-le-statut-du-bailleur-prive-adopte",
-        "https://www.investissement-locatif.com/budget-2026-ce-qui-change-pour-les-proprietaires.html"
-      ],
-      "a_verifier": true
+      "note": "Créé par la loi de finances 2026 (article 47). Location vide au réel avec amortissement annuel du bien, plafonné par foyer fiscal. Neuf, ou ancien avec travaux. Engagement de location de 9 ans à loyer plafonné (plafonds selon la zone : non intégrés, l'écran le signale).",
+      "source": "Loi de finances 2026, article 47, d'après banquepopulaire.fr et immopierre.fr",
+      "urls": ["https://www.banquepopulaire.fr", "https://www.immopierre.fr"],
+      "verifie_le": "2026-12-11",
+      "a_verifier": true,
+      "base_amortissable": { "valeur": 0.8, "note": "80 % du prix d'acquisition net de frais, hors foncier." },
+      "taux_amortissement": {
+        "neuf": { "intermediaire": 0.035, "social": 0.045, "tres_social": 0.055 },
+        "ancien_renove": { "intermediaire": 0.03, "social": 0.035, "tres_social": 0.04 }
+      },
+      "plafond_annuel_par_foyer": { "intermediaire": 8000, "social": 10000, "tres_social": 12000 },
+      "engagement_location_ans": 9,
+      "seuil_travaux_ancien": {
+        "valeur": 0.3,
+        "note": "Part des travaux dans le coût de l'opération. Les sources donnent 20 % ou 30 % : 30 % retenu par prudence. À vérifier dans le texte de loi.",
+        "a_verifier": true
+      },
+      "hypotheses_seuil": {
+        "valeur": "L'amortissement ne réduit que le revenu foncier positif (il ne crée pas de déficit) et sa part non utilisée est perdue ; il est réintégré dans la plus-value à la revente ; une revente avant la fin de l'engagement fait perdre l'avantage (impôt recalculé sans amortissement).",
+        "source": "Hypothèse Seuil : choix prudents faute de texte consolidé",
+        "a_verifier": true
+      }
     }
   },
 

@@ -55,11 +55,14 @@ export function Choix<T extends string | number | boolean>({
   options,
   valeur,
   onChange,
+  colonnes,
 }: {
   libelle: string;
   options: { valeur: T; libelle: string }[];
   valeur: T;
   onChange: (v: T) => void;
+  /** Classes de grille à la place d'une colonne par option (ex. 2 sur mobile, 4 au-delà). */
+  colonnes?: string;
 }) {
   const id = useId();
   return (
@@ -67,7 +70,10 @@ export function Choix<T extends string | number | boolean>({
       <span id={id} className="text-sm text-muted">
         {libelle}
       </span>
-      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+      <div
+        className={`grid gap-2 ${colonnes ?? ""}`}
+        style={colonnes ? undefined : { gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+      >
         {options.map((o) => {
           const actif = o.valeur === valeur;
           return (
@@ -76,7 +82,7 @@ export function Choix<T extends string | number | boolean>({
               type="button"
               aria-pressed={actif}
               onClick={() => onChange(o.valeur)}
-              className={`min-h-12 rounded-[14px] border text-sm font-semibold transition-colors duration-200 ${
+              className={`min-h-12 rounded-[14px] border px-2 text-sm leading-tight font-semibold transition-colors duration-200 ${
                 actif ? "border-accent bg-accent text-on-accent" : "border-border bg-surface text-text hover:border-border-strong"
               }`}
             >

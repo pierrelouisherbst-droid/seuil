@@ -28,7 +28,8 @@ describe("État dans l'adresse", () => {
       assurancePno: 120,
       part: 60,
       tmi: 30,
-      regime: "lmnp",
+      regime: "bailleur",
+      niveau: "tres_social",
       mobilier: 7500,
       enveloppe: "assurance-vie",
       loyerActuel: 780,
@@ -49,7 +50,8 @@ describe("État dans l'adresse", () => {
     expect(e.objectif).toBe(ETAT_DEFAUT.objectif);
     expect(e.part).toBe(10);
     expect(e.loyer).toBe(ETAT_DEFAUT.loyer);
-    const f = decoderEtat("t=25&f=sci&e=livret&m=1000000");
+    const f = decoderEtat("t=25&f=sci&e=livret&m=1000000&nv=luxe");
+    expect(f.niveau).toBe("intermediaire");
     expect(f.tmi).toBe(ETAT_DEFAUT.tmi);
     expect(f.regime).toBe("avant");
     expect(f.enveloppe).toBe("compte-titres");

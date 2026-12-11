@@ -18,6 +18,7 @@ import {
   type IdStress,
   type NomScenario,
 } from "@/lib/calcul";
+import { AvertissementBailleur, BadgeAVerifier, NIVEAUX } from "@/components/fiscalite";
 import { BORNES, TRANCHES_PCT, type EtatSimulation } from "@/lib/partage/etat";
 import { projetLocatif, simuler } from "@/lib/partage/simulation";
 import { Graphique, type Serie } from "./Graphique";
@@ -57,11 +58,17 @@ export default function Projections() {
         apres:
           regime === "avant"
             ? null
-            : projectionApresImpots(c.projet, c.scenario, c.options, { regime, tmi: etat.tmi / 100, mobilier: etat.mobilier }),
+            : projectionApresImpots(c.projet, c.scenario, c.options, {
+                regime,
+                tmi: etat.tmi / 100,
+                mobilier: etat.mobilier,
+                niveau: etat.niveau,
+                bien: etat.bien,
+              }),
       };
     }
     return parScenario;
-  }, [projet, actifs, regime, etat.tmi, etat.mobilier]);
+  }, [projet, actifs, regime, etat.tmi, etat.mobilier, etat.niveau, etat.bien]);
 
   const { avant: p, apres: fp } = projections[scenario];
   const gain = (y: number) => (fp ? fp.gainNet(y) : p.gainNet(y));
@@ -134,7 +141,7 @@ export default function Projections() {
         ))}
       </dl>
 
-      <Fiscalite etat={etat} maj={maj} option={fp?.option ?? null} />
+      <Fiscalite etat={etat} maj={maj} option={fp?.option ?? null} amortissement={fp?.amortissementAnnuel ?? 0} />
 
       <div className="mt-[18px] grid gap-[18px] lg:grid-cols-2 lg:items-start lg:gap-8">
         <Apparition>
@@ -178,6 +185,8 @@ export default function Projections() {
               an, loyer stable.{" "}
               {gain(1) < 0 && `Au début, le résultat est négatif : ce sont les frais d'achat (notaire et garantie${fp?.mobilier ? ", mobilier" : ""}).`}
               {fp && " Chaque année compte l'impôt sur les loyers ; l'année de revente compte aussi l'impôt sur la plus-value."}
+              {fp?.regime === "bailleur" &&
+                ` Revendre avant ${baremes.fiscalite.bailleurPrive.engagementAns} ans fait perdre l'avantage : avant cette date, la courbe compte l'impôt sans amortissement.`}
             </p>
           </Carte>
         </Apparition>
@@ -303,10 +312,12 @@ function Fiscalite({
   etat,
   maj,
   option,
+  amortissement,
 }: {
   etat: EtatSimulation;
   maj: (p: Partial<EtatSimulation>) => void;
   option: "micro" | "reel" | null;
+  amortissement: number;
 }) {
   return (
     <Carte className="mt-[18px] flex flex-col gap-3">
@@ -316,7 +327,9 @@ function Fiscalite({
           { valeur: "avant", libelle: "Avant impôts" },
           { valeur: "vide", libelle: "Location vide" },
           { valeur: "lmnp", libelle: "Meublé (LMNP)" },
+          { valeur: "bailleur", libelle: "Bailleur privé" },
         ]}
+        colonnes="grid-cols-2 sm:grid-cols-4"
         valeur={etat.regime}
         onChange={(v) => maj({ regime: v })}
       />
@@ -328,19 +341,35 @@ function Fiscalite({
             valeur={etat.tmi}
             onChange={(v) => maj({ tmi: v })}
           />
+          {etat.regime === "bailleur" && (
+            <Choix
+              libelle="Niveau de loyer (plus il est bas, plus l'amortissement est fort)"
+              options={(Object.keys(NIVEAUX) as (keyof typeof NIVEAUX)[]).map((n) => ({ valeur: n, libelle: NIVEAUX[n] }))}
+              valeur={etat.niveau}
+              onChange={(v) => maj({ niveau: v })}
+            />
+          )}
           {etat.regime === "lmnp" && (
             <Curseur libelle="Mobilier à acheter" {...BORNES.mobilier} valeur={etat.mobilier} onChange={(v) => maj({ mobilier: v })} />
           )}
           <p className="text-[13px] text-muted">
-            {etat.regime === "vide"
+            {etat.regime === "bailleur" ? (
+              <>
+                Location vide au réel : tu déduis intérêts, assurance et charges, puis tu amortis le bien de{" "}
+                {formatEuros(Math.round(amortissement))} par an
+                <BadgeAVerifier />. Tu loues {etat.bien === "neuf" ? "du neuf" : "de l'ancien rénové"} : c&apos;est ce qui fixe le taux.
+              </>
+            ) : etat.regime === "vide"
               ? option === "micro"
                 ? "Micro-foncier retenu : un abattement forfaitaire sur les loyers coûte ici moins d'impôts que le réel."
                 : "Réel retenu : tu déduis les intérêts, l'assurance et les charges, ce qui coûte ici moins d'impôts que le micro-foncier."
               : option === "micro"
                 ? "Micro-BIC retenu : l'abattement forfaitaire coûte ici moins d'impôts que le réel."
                 : "Réel retenu : en plus des charges, tu amortis le bien et le mobilier. Ces amortissements sont ajoutés à la plus-value à la revente."}{" "}
-            On choisit pour toi l&apos;option la moins chère sur {HORIZON} ans. Le loyer meublé est supposé égal au loyer vide.
+            {etat.regime !== "bailleur" &&
+              `On choisit pour toi l'option la moins chère sur ${HORIZON} ans. Le loyer meublé est supposé égal au loyer vide.`}
           </p>
+          {etat.regime === "bailleur" && <AvertissementBailleur bien={etat.bien} />}
         </>
       )}
     </Carte>

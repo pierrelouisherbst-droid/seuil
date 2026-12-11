@@ -3,7 +3,7 @@
  * Rien n'est stocké ailleurs : le lien EST la sauvegarde.
  * Toute valeur reçue est contrôlée (bornes, listes) : un lien abîmé retombe sur les valeurs par défaut.
  */
-import { baremes, type Profil, type TypeBien } from "@/lib/calcul";
+import { baremes, type NiveauLoyer, type Profil, type TypeBien } from "@/lib/calcul";
 
 /** Tranches marginales proposées, en % entiers (0, 11, 30, 41, 45), lues dans baremes.json. */
 export const TRANCHES_PCT = baremes.fiscalite.tranches.map((t) => Math.round(t * 100));
@@ -29,7 +29,9 @@ export interface EtatSimulation {
   /** Fiscalité : tranche marginale d'imposition, en %. */
   tmi: number;
   /** Régime affiché dans les projections ("avant" = avant impôts). */
-  regime: "avant" | "vide" | "lmnp";
+  regime: "avant" | "vide" | "lmnp" | "bailleur";
+  /** Bailleur privé : niveau de loyer choisi. */
+  niveau: NiveauLoyer;
   /** Meublé : budget mobilier, payé à l'achat. */
   mobilier: number;
   /** Comparatif : enveloppe du placement. */
@@ -60,6 +62,7 @@ export const ETAT_DEFAUT: EtatSimulation = {
   part: 50,
   tmi: 11,
   regime: "avant",
+  niveau: "intermediaire",
   mobilier: baremes.fiscalite.amortissement.mobilierDefaut,
   enveloppe: "compte-titres",
   loyerActuel: baremes.loyerActuelDefaut,
@@ -100,6 +103,7 @@ const CLES: Record<keyof EtatSimulation, string> = {
   part: "pt",
   tmi: "t",
   regime: "f",
+  niveau: "nv",
   mobilier: "m",
   enveloppe: "e",
   loyerActuel: "la",
@@ -136,7 +140,8 @@ export function decoderEtat(params: URLSearchParams | string): EtatSimulation {
     assurancePno: nombre(g("assurancePno"), "assurancePno"),
     part: nombre(g("part"), "part"),
     tmi: parmi(g("tmi"), TRANCHES_PCT, ETAT_DEFAUT.tmi),
-    regime: parmi(g("regime"), ["avant", "vide", "lmnp"] as const, ETAT_DEFAUT.regime),
+    regime: parmi(g("regime"), ["avant", "vide", "lmnp", "bailleur"] as const, ETAT_DEFAUT.regime),
+    niveau: parmi(g("niveau"), ["intermediaire", "social", "tres_social"] as const, ETAT_DEFAUT.niveau),
     mobilier: nombre(g("mobilier"), "mobilier"),
     enveloppe: parmi(g("enveloppe"), ["compte-titres", "assurance-vie"] as const, ETAT_DEFAUT.enveloppe),
     loyerActuel: nombre(g("loyerActuel"), "loyerActuel"),

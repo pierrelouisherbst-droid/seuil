@@ -59,6 +59,8 @@ const sourcesTaux = {
   fragile: brut.credit.taux_par_profil.fragile.source,
 } satisfies Record<Profil, string>;
 
+const bp = brut.fiscalite_locative.statut_bailleur_prive;
+
 export const baremes = {
   /** Date de dernière mise à jour des barèmes (AAAA-MM-JJ). */
   majGlobale: brut.maj_globale,
@@ -105,6 +107,15 @@ export const baremes = {
       forfaitTravaux: brut.plus_value_immobiliere.forfait_travaux,
       forfaitTravauxApresAns: brut.plus_value_immobiliere.forfait_travaux_apres_ans,
       surtaxeSeuil: brut.plus_value_immobiliere.surtaxe_seuil,
+    },
+    bailleurPrive: {
+      baseAmortissable: bp.base_amortissable.valeur,
+      taux: { neuf: bp.taux_amortissement.neuf, ancien: bp.taux_amortissement.ancien_renove },
+      plafondAnnuel: bp.plafond_annuel_par_foyer,
+      engagementAns: bp.engagement_location_ans,
+      seuilTravauxAncien: bp.seuil_travaux_ancien.valeur,
+      source: bp.source,
+      verifieLe: bp.verifie_le,
     },
     placement: {
       pfuCompteTitres: brut.fiscalite_placement.compte_titres_pfu.valeur,
