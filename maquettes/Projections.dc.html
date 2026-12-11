@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Seuil · Projections et stress tests</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0E13}
+a{color:#C8F031}a:hover{color:#E2FF7A}
+input[type=range]{width:100%;accent-color:#C8F031;height:28px;margin:0}
+button{font-family:inherit;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes draw{from{stroke-dashoffset:900}to{stroke-dashoffset:0}}
+.up{animation:up .6s cubic-bezier(.2,.7,.2,1) both}
+.line{stroke-dasharray:900;animation:draw 1.6s cubic-bezier(.2,.7,.2,1) .2s both}
+.bar{transition:width .6s cubic-bezier(.2,.7,.2,1)}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1600px; box-sizing: border-box; background: #0B0E13; color: #F3F2ED; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5; padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 18px">
+
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="Resultat.dc.html" aria-label="Retour au résultat" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #263040; color: #F3F2ED; text-decoration: none"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg></a>
+<span style="color: #A3ACB9; font-size: 14px">Investissement locatif · T2 à 155 000 €, loué 650 €</span>
+</div>
+
+<h1 class="up" style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; line-height: 1.08; letter-spacing: -1px; margin: 0">Ce que ça te rapporte</h1>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="3">
+<div style="background: #141922; border: 1px solid #263040; border-radius: 14px; padding: 12px"><div style="color: #A3ACB9; font-size: 12px">{{k.l}}</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: {{k.c}}">{{k.v}}</div></div>
+</sc-for>
+</div>
+
+<section style="background: #141922; border: 1px solid #263040; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-weight: 600">Ton gain net, année par année</span><span style="font-size: 12px; color: #A3ACB9">avant impôts</span></div>
+<svg width="310" height="170" viewBox="0 0 310 170" role="img" aria-label="Gain net sur 10 ans selon trois scénarios">
+<line x1="0" x2="310" y1="{{zeroY}}" y2="{{zeroY}}" stroke="#3A4658" stroke-dasharray="4 4"/>
+<text x="0" y="{{zeroLabelY}}" fill="#A3ACB9" font-size="11" font-family="Inter, sans-serif">0 €</text>
+<sc-for list="{{lignes}}" as="l" hint-placeholder-count="3">
+<polyline class="line" points="{{l.pts}}" fill="none" stroke="{{l.col}}" stroke-width="{{l.w}}" stroke-linecap="round" stroke-linejoin="round" opacity="{{l.op}}"/>
+</sc-for>
+</svg>
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: #A3ACB9"><span>Achat</span><span>5 ans</span><span>10 ans</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{scenarios}}" as="o" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-height: 44px; border-radius: 12px; border: 1px solid {{o.bd}}; background: {{o.bg}}; color: #F3F2ED; font-size: 13px; font-weight: 600"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: {{o.col}}; margin-right: 6px"></span>{{o.l}}</button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; border-top: 1px solid #263040; padding-top: 12px">
+<sc-for list="{{horizons}}" as="h" hint-placeholder-count="3">
+<div><div style="color: #A3ACB9; font-size: 12px">{{h.l}}</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; color: {{h.c}}">{{h.v}}</div></div>
+</sc-for>
+</div>
+<div style="font-size: 12px; color: #A3ACB9">{{hyp}}. À 1 an, le résultat est toujours négatif : ce sont les frais d'achat.</div>
+</section>
+
+<section style="background: #141922; border: 1px solid #263040; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-weight: 600">Et si ça tourne mal ?</span><span style="font-size: 13px; font-weight: 600; color: #0B0E13; background: {{solCol}}; border-radius: 999px; padding: 4px 12px">{{sol}}</span></div>
+<sc-for list="{{stress}}" as="t" hint-placeholder-count="4">
+<button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="display: flex; justify-content: space-between; align-items: center; min-height: 48px; border-radius: 12px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: #F3F2ED; font-size: 14px; padding: 0 14px; text-align: left"><span>{{t.l}}</span><span style="width: 36px; height: 20px; border-radius: 999px; background: {{t.track}}; display: flex; align-items: center; padding: 2px; box-sizing: border-box; justify-content: {{t.jc}}"><span style="width: 16px; height: 16px; border-radius: 50%; background: #F3F2ED"></span></span></button>
+</sc-for>
+<div style="font-size: 13px; color: #A3ACB9">Les courbes et les chiffres au-dessus se recalculent à chaque test.</div>
+</section>
+
+<section style="background: #141922; border: 1px solid #263040; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-weight: 600">Et si tu plaçais plutôt cet argent ?</div>
+<div style="font-size: 14px; color: #A3ACB9">Même effort : ton apport de 15 000 € et {{effort}} € par mois, pendant 10 ans.</div>
+<div>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><label for="rdt">Rendement du placement</label><span>{{rdtTxt}} % / an</span></div>
+<input id="rdt" type="range" min="1" max="8" step="0.5" value="{{rdt}}" onChange="{{setRdt}}">
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div><div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 5px"><span>Immobilier, valeur nette à 10 ans</span><span style="font-weight: 600">{{immo}} €</span></div><div style="height: 12px; background: #1F2733; border-radius: 6px"><div class="bar" style="height: 12px; border-radius: 6px; background: #C8F031; width: {{immoW}}"></div></div></div>
+<div><div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 5px"><span>Placement financier à 10 ans</span><span style="font-weight: 600">{{place}} €</span></div><div style="height: 12px; background: #1F2733; border-radius: 6px"><div class="bar" style="height: 12px; border-radius: 6px; background: #7CB8FF; width: {{placeW}}"></div></div></div>
+</div>
+<div style="font-size: 13px; color: #A3ACB9">Avant impôts. Le placement est plus souple, l'immobilier se finance surtout avec l'argent de la banque.</div>
+</section>
+
+<div style="font-size: 12px; color: #A3ACB9; text-align: center">Simulation indicative, ce n'est pas un conseil en investissement.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1600}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sc: 'central', vac: false, tf: false, trav: false, baisse: false, rdt: 4 }; }
+  renderVals() {
+    const s = this.state;
+    const f = (n) => Math.round(n).toLocaleString('fr-FR');
+    const fs = (n) => (n >= 0 ? '+' : '−') + Math.abs(Math.round(n / 100) * 100).toLocaleString('fr-FR') + ' €';
+    const P = 155000, L = 650, apport = 15000, taux = 0.039 / 12, n = 300;
+    const C = 840 / (taux / (1 - Math.pow(1 + taux, -n)) + 0.003 / 12);
+    const Mh = C * taux / (1 - Math.pow(1 + taux, -n));
+    const crd = (y) => { const m = y * 12, q = Math.pow(1 + taux, m); return C * q - Mh * (q - 1) / taux; };
+    const charges = 900 * (s.tf ? 1.3 : 1) + 600 + 150;
+    const SC = { pess: { g: 0, vac: 2, col: '#FF9466', l: 'Pessimiste' }, central: { g: 0.015, vac: 1, col: '#C8F031', l: 'Central' }, opti: { g: 0.03, vac: 0, col: '#7CB8FF', l: 'Optimiste' } };
+    const calc = (k) => {
+      const c = SC[k], vac = c.vac + (s.vac ? 3 : 0);
+      const effortAn = 840 * 12 + charges - L * (12 - vac);
+      const pts = [];
+      for (let y = 0; y <= 10; y++) {
+        const val = P * (s.baisse ? 0.9 : 1) * Math.pow(1 + c.g, y);
+        pts.push(val - crd(y) - apport - effortAn * y - (s.trav && y >= 3 ? 8000 : 0));
+      }
+      return { pts, effortAn, vac };
+    };
+    const all = { pess: calc('pess'), central: calc('central'), opti: calc('opti') };
+    const vals = [].concat(all.pess.pts, all.central.pts, all.opti.pts);
+    const lo = Math.min.apply(null, vals.concat([0])), hi = Math.max.apply(null, vals.concat([0]));
+    const Y = (v) => 10 + (hi - v) / (hi - lo || 1) * 150;
+    const cur = all[s.sc];
+    const net = (L * (12 - cur.vac) - charges) / (P * 1.075) * 100;
+    const g10 = cur.pts[10];
+    const sol = g10 > 20000 ? 'Solide' : g10 > 0 ? 'Correct' : 'Fragile';
+    const i = s.rdt / 100, im = Math.pow(1 + i, 1 / 12) - 1, effM = Math.max(0, cur.effortAn / 12);
+    const place = apport * Math.pow(1 + i, 10) + effM * (Math.pow(1 + im, 120) - 1) / im;
+    const immo = P * (s.baisse ? 0.9 : 1) * Math.pow(1 + SC[s.sc].g, 10) - crd(10) - (s.trav ? 8000 : 0);
+    const mx = Math.max(place, immo, 1);
+    const tog = (key, l) => ({ l, on: s[key] ? 'true' : 'false', bg: s[key] ? '#1F2A14' : '#11151C', bd: s[key] ? '#C8F031' : '#263040', track: s[key] ? '#C8F031' : '#3A4658', jc: s[key] ? 'flex-end' : 'flex-start', pick: () => this.setState({ [key]: !s[key] }) });
+    return {
+      zeroY: Y(0), zeroLabelY: Y(0) - 5,
+      lignes: ['pess', 'central', 'opti'].map((k) => ({ col: SC[k].col, w: k === s.sc ? 3.5 : 1.6, op: k === s.sc ? 1 : 0.45, pts: all[k].pts.map((v, y) => (y * 31) + ',' + Y(v).toFixed(1)).join(' ') })),
+      scenarios: ['pess', 'central', 'opti'].map((k) => ({ l: SC[k].l, col: SC[k].col, on: s.sc === k ? 'true' : 'false', bg: s.sc === k ? '#1F2733' : 'transparent', bd: s.sc === k ? SC[k].col : '#263040', pick: () => this.setState({ sc: k }) })),
+      horizons: [1, 5, 10].map((y) => ({ l: y === 1 ? 'À 1 an' : 'À ' + y + ' ans', v: fs(cur.pts[y]), c: cur.pts[y] >= 0 ? '#C8F031' : '#FFB08F' })),
+      hyp: 'Prix ' + (SC[s.sc].g ? '+' + (SC[s.sc].g * 100).toLocaleString('fr-FR') + ' %' : 'stables') + ' par an, ' + cur.vac + ' mois de vacance par an, loyer stable',
+      kpis: [
+        { l: 'Rendement brut', v: (L * 12 / P * 100).toFixed(1).replace('.', ',') + ' %', c: '#F3F2ED' },
+        { l: 'Net de charges', v: net.toFixed(1).replace('.', ',') + ' %', c: '#F3F2ED' },
+        { l: 'Effort / mois', v: '−' + f(cur.effortAn / 12) + ' €', c: '#FFB08F' }
+      ],
+      stress: [tog('vac', '3 mois sans locataire par an'), tog('tf', 'Taxe foncière +30 %'), tog('trav', '8 000 € de travaux en année 3'), tog('baisse', 'Prix du marché −10 %')],
+      sol, solCol: sol === 'Solide' ? '#C8F031' : sol === 'Correct' ? '#FFD166' : '#FF9466',
+      effort: f(effM), rdt: s.rdt, rdtTxt: s.rdt.toLocaleString('fr-FR'),
+      setRdt: (e) => this.setState({ rdt: +e.target.value }),
+      immo: f(immo), place: f(place),
+      immoW: Math.max(4, immo / mx * 100) + '%', placeW: Math.max(4, place / mx * 100) + '%'
+    };
+  }
+}
+</script>
+</body>
+</html>

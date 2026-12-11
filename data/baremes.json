@@ -41,12 +41,22 @@
       "valeur": 0.003,
       "note": "Hypothèse moyenne pour un jeune emprunteur, sur le capital initial. Rendre modifiable.",
       "source": "Hypothèse Seuil",
+      "verifie_le": "2026-12-11",
       "a_verifier": true
     },
     "taux_garantie": {
       "valeur": 0.01,
       "note": "Caution ou hypothèque, ordre de grandeur. Rendre modifiable.",
       "source": "Hypothèse Seuil",
+      "verifie_le": "2026-12-11",
+      "a_verifier": true
+    },
+    "seuil_travaux_duree_derogatoire": {
+      "valeur": 0.10,
+      "note": "Part minimale des travaux dans le coût total pour avoir droit aux 27 ans (avec différé d'amortissement).",
+      "source": "HCSF, décision D-HCSF-2021-7",
+      "url": "https://www.pretto.fr/pret-immobilier/hcsf/assouplissements-credit-immobilier-hcsf",
+      "verifie_le": "2026-12-11",
       "a_verifier": true
     }
   },
@@ -55,6 +65,7 @@
     "ancien": { "valeur": 0.075, "note": "Ordre de grandeur, varie selon le département et le prix." },
     "neuf":   { "valeur": 0.025 },
     "source": "Ordres de grandeur usuels, à remplacer par un calcul détaillé (droits de mutation du département + émoluments)",
+    "verifie_le": "2026-12-11",
     "a_verifier": true
   },
 
@@ -62,6 +73,7 @@
     "valeur": 0.10,
     "note": "Couvre frais de notaire et garantie dans l'ancien.",
     "source": "Hypothèse Seuil",
+    "verifie_le": "2026-12-11",
     "a_verifier": true
   },
 
@@ -144,6 +156,28 @@
       "travaux_imprevus": { "montant": 8000, "annee": 3 },
       "baisse_prix": 0.10
     },
+    "indice_solidite": {
+      "valeur": { "seuil_solide": 20000, "seuil_correct": 0, "horizon_ans": 10 },
+      "note": "Gain net à l'horizon : au-dessus de seuil_solide « Solide », au-dessus de seuil_correct « Correct », sinon « Fragile ». Seuils à affiner.",
+      "source": "Hypothèse Seuil",
+      "verifie_le": "2026-12-11",
+      "a_verifier": true
+    },
+    "rendement_placement_defaut": {
+      "valeur": 0.04,
+      "note": "Rendement annuel proposé par défaut dans le comparatif placement, modifiable par l'utilisateur.",
+      "source": "Hypothèse Seuil",
+      "verifie_le": "2026-12-11",
+      "a_verifier": true
+    },
     "source": "Hypothèses Seuil, modifiables par l'utilisateur"
+  },
+
+  "arrondis_affichage": {
+    "valeur": { "capacite": 500, "prix": 1000, "mensualite": 1 },
+    "note": "Pas en euros. Uniquement à l'affichage, jamais dans les calculs intermédiaires.",
+    "source": "Hypothèse Seuil",
+    "verifie_le": "2026-12-11",
+    "a_verifier": true
   }
 }

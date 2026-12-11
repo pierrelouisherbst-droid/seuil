@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Seuil · Résultat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0E13}
+a{color:#C8F031}a:hover{color:#E2FF7A}
+input[type=range]{width:100%;accent-color:#C8F031;height:28px;margin:0}
+button{font-family:inherit;cursor:pointer;transition:background .2s ease,color .2s ease}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.up{animation:up .6s cubic-bezier(.2,.7,.2,1) both}.d1{animation-delay:.15s}.d2{animation-delay:.3s}
+.grow{transform-origin:left;animation:grow 1s cubic-bezier(.2,.7,.2,1) .35s both}
+.pop{animation:pop .5s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1950px; box-sizing: border-box; background: #0B0E13; color: #F3F2ED; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5; padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 18px">
+
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="Simulateur.dc.html" aria-label="Modifier ma situation" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #263040; color: #F3F2ED; text-decoration: none"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg></a>
+<span style="color: #A3ACB9; font-size: 14px">Étape 3 sur 3 · ton résultat</span>
+</div>
+
+<div class="up">
+<div style="color: #A3ACB9; font-size: 15px">Tu peux acheter un bien jusqu'à</div>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 52px; font-weight: 700; letter-spacing: -1.5px; line-height: 1.05; color: #C8F031; font-variant-numeric: tabular-nums">{{prix}} €</div>
+<div style="color: #A3ACB9; font-size: 14px; margin-top: 4px">Ancien · 25 ans à 3,90 % · 2 400 € nets/mois · 15 000 € d'apport</div>
+</div>
+
+<section class="up d1" style="background: #141922; border: 1px solid #263040; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-weight: 600">D'où vient ce budget</div>
+<div style="display: flex; height: 14px; border-radius: 8px; overflow: hidden; gap: 2px">
+<div class="grow" style="flex: 153.5; background: #C8F031"></div>
+<div class="grow" style="flex: 15; background: #7CB8FF"></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px">
+<div style="display: flex; justify-content: space-between"><span><span style="display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #C8F031; margin-right: 8px"></span>Prêt bancaire</span><span>153 500 €</span></div>
+<div style="display: flex; justify-content: space-between"><span><span style="display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #7CB8FF; margin-right: 8px"></span>Ton apport</span><span>15 000 €</span></div>
+<div style="display: flex; justify-content: space-between; color: #FFB08F"><span>Frais de notaire (≈ 7,5 %)</span><span>− 11 600 €</span></div>
+<div style="display: flex; justify-content: space-between; color: #FFB08F"><span>Garantie du prêt</span><span>− 1 500 €</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; border-top: 1px solid #263040; padding-top: 12px">
+<div><div style="color: #A3ACB9; font-size: 13px">Mensualité</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">840 €</div><div style="color: #A3ACB9; font-size: 12px">dont 38 € d'assurance</div></div>
+<div><div style="color: #A3ACB9; font-size: 13px">Coût total du crédit</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">98 500 €</div><div style="color: #A3ACB9; font-size: 12px">intérêts et assurance</div></div>
+</div>
+</section>
+
+<section class="up d2" style="border: 1px dashed #3A4658; border-radius: 16px; padding: 14px 16px; font-size: 14px; display: flex; gap: 12px">
+<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#C8F031" stroke-width="2" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px"><circle cx="11" cy="11" r="9"/><path d="M11 10v5M11 7h.01"/></svg>
+<div><span style="font-weight: 600">Prêt à taux zéro possible.</span> <span style="color: #A3ACB9">Tu es primo-accédant : il s'applique dans le neuf partout en France, ou dans l'ancien avec au moins 25 % de travaux en zone détendue. On vérifie avec ton revenu fiscal.</span></div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; background: #141922; border: 1px solid #263040; border-radius: 999px; padding: 5px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+<button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="min-height: 44px; border: 0; border-radius: 999px; background: {{t.bg}}; color: {{t.fg}}; font-size: 14px; font-weight: 600">{{t.l}}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{rp}}" hint-placeholder-val="{{ true }}">
+<section class="pop" style="background: #141922; border: 1px solid #263040; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-weight: 600">Acheter ou rester locataire ?</div>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.15">Acheter devient gagnant au bout d'<span style="color: #C8F031">environ 8 ans</span></div>
+<div style="color: #A3ACB9; font-size: 14px">Exemple avec ton loyer actuel de 600 € et des prix à +1,5 % par an. Avant, les frais d'achat et de revente coûtent plus que ce que tu gagnes.</div>
+</section>
+</sc-if>
+<sc-if value="{{loc}}" hint-placeholder-val="{{ false }}">
+<section class="pop" style="background: #141922; border: 1px solid #263040; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-weight: 600">Trois façons de louer, trois fiscalités</div>
+<sc-for list="{{regimes}}" as="g" hint-placeholder-count="3">
+<div style="display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid #263040; padding-top: 10px; font-size: 14px"><div><div style="font-weight: 600">{{g.t}}</div><div style="color: #A3ACB9; font-size: 13px">{{g.d}}</div></div><span style="color: #C8F031; white-space: nowrap">{{g.v}}</span></div>
+</sc-for>
+<a href="Projections.dc.html" style="font-size: 14px; font-weight: 600">Voir les rendements sur 1, 5 et 10 ans</a>
+</section>
+</sc-if>
+
+<section style="background: #141922; border: 1px solid #263040; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-weight: 600">Tu achètes à deux ?</div>
+<label for="part" style="color: #A3ACB9; font-size: 14px">Ta part du bien : {{part}} %, l'autre : {{autre}} %</label>
+<input id="part" type="range" min="10" max="90" step="5" value="{{part}}" onChange="{{setPart}}">
+<div style="font-size: 14px">Si vous revendez à 165 000 €, tu récupères <span style="color: #C8F031; font-weight: 600">{{recup}} €</span> avant remboursement du prêt.</div>
+</section>
+
+<section style="background: #141922; border: 1px solid #263040; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-weight: 600">Où acheter avec ce budget</span><span style="font-size: 12px; color: #A3ACB9">ventes réelles DVF</span></div>
+<div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px" aria-hidden="true">
+<sc-for list="{{carte}}" as="c" hint-placeholder-count="32">
+<span class="pop" style="aspect-ratio: 1; border-radius: 6px; background: {{c}}"></span>
+</sc-for>
+</div>
+<div style="display: flex; gap: 14px; font-size: 12px; color: #A3ACB9; flex-wrap: wrap"><span><span style="display: inline-block; width: 9px; height: 9px; border-radius: 3px; background: #C8F031; margin-right: 6px"></span>plus de 60 m²</span><span><span style="display: inline-block; width: 9px; height: 9px; border-radius: 3px; background: #6E8A2A; margin-right: 6px"></span>40 à 60 m²</span><span><span style="display: inline-block; width: 9px; height: 9px; border-radius: 3px; background: #2A3442; margin-right: 6px"></span>moins de 40 m²</span></div>
+<div style="font-size: 13px; color: #A3ACB9">Aperçu : la vraie carte affiche chaque commune de ta région.</div>
+</section>
+
+<section style="display: flex; gap: 14px; align-items: center">
+<div style="width: 112px; height: 200px; flex-shrink: 0; border-radius: 16px; background: #C8F031; color: #0B0E13; padding: 14px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14px">seuil</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px; line-height: 1.1">Je peux acheter un bien à 155 000 €</span>
+<span style="font-size: 10px">Et toi ?</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; flex: 1">
+<button type="button" style="min-height: 48px; border-radius: 999px; border: 0; background: #C8F031; color: #0B0E13; font-weight: 600; font-size: 14px">Mon dossier PDF pour la banque</button>
+<button type="button" style="min-height: 48px; border-radius: 999px; border: 1px solid #3A4658; background: transparent; color: #F3F2ED; font-weight: 600; font-size: 14px">Partager le lien</button>
+<button type="button" style="min-height: 48px; border-radius: 999px; border: 1px solid #3A4658; background: transparent; color: #F3F2ED; font-weight: 600; font-size: 14px">Carte pour ma story</button>
+</div>
+</section>
+
+<a href="Projections.dc.html" style="display: block; text-align: center; background: #1B222D; color: #F3F2ED; text-decoration: none; font-weight: 600; padding: 15px; border-radius: 999px; border: 1px solid #263040">Projections, stress tests et comparatif placement</a>
+<div style="font-size: 12px; color: #A3ACB9; text-align: center">Simulation indicative, ce n'est pas un conseil en investissement.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1950}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { v: 0, tab: 'rp', part: 50 }; }
+  componentDidMount() {
+    const t0 = performance.now();
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / 1300), e = 1 - Math.pow(1 - p, 3);
+      this.setState({ v: Math.round(155000 * e / 500) * 500 });
+      if (p < 1) this.raf = requestAnimationFrame(step);
+    };
+    this.raf = requestAnimationFrame(step);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  renderVals() {
+    const s = this.state;
+    const tab = (id, l) => ({ l, on: s.tab === id ? 'true' : 'false', bg: s.tab === id ? '#C8F031' : 'transparent', fg: s.tab === id ? '#0B0E13' : '#F3F2ED', pick: () => this.setState({ tab: id }) });
+    const pattern = [0,1,1,2,2,1,0,0, 1,2,2,2,1,1,0,1, 0,1,2,1,0,0,1,2, 0,0,1,1,0,1,2,2];
+    const cols = ['#2A3442', '#6E8A2A', '#C8F031'];
+    return {
+      prix: s.v.toLocaleString('fr-FR'),
+      rp: s.tab === 'rp', loc: s.tab === 'loc',
+      tabs: [tab('rp', 'Y habiter'), tab('loc', 'Le louer')],
+      part: s.part, autre: 100 - s.part,
+      recup: Math.round(165000 * s.part / 100).toLocaleString('fr-FR'),
+      setPart: (e) => this.setState({ part: +e.target.value }),
+      carte: pattern.map((i) => cols[i]),
+      regimes: [
+        { t: 'Location vide', d: 'Micro-foncier ou réel', v: '17,2 % de prél. sociaux' },
+        { t: 'Meublé (LMNP)', d: 'Amortissement, réintégré à la revente', v: '18,6 % de prél. sociaux' },
+        { t: 'Bailleur privé', d: 'Neuf, ou ancien avec 20 % de travaux', v: 'Amortissement' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

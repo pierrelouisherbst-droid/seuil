@@ -52,23 +52,11 @@ const grilleTaux = Object.fromEntries(
 
 const st = brut.projections.stress_tests;
 
-/*
- * VALEURS ABSENTES DE data/baremes.json (kit) — reprises de CLAUDE.md en attendant
- * qu'on décide de les ajouter au JSON. Aucune n'est un chiffre de marché ; le seuil
- * de travaux vient de la règle HCSF citée en texte dans duree_max_ans.exception.cas.
- */
-const MANQUANTS_DANS_LE_JSON = {
-  seuilTravauxDerogatoire: 0.1, // CLAUDE.md : « travaux ≥ 10 % » (HCSF)
-  solidite: { solide: 20_000, correct: 0, horizonAns: 10 }, // CLAUDE.md : indice de solidité
-  rendementPlacementDefaut: 0.04, // cas-de-test.md : placement à 4 %/an
-  arrondis: { capacite: 500, prix: 1000, mensualite: 1 }, // CLAUDE.md : arrondis à l'affichage
-} as const;
-
 export const baremes = {
   tauxEndettementMax: brut.credit.taux_endettement_max.valeur,
   dureeMaxAns: brut.credit.duree_max_ans.valeur,
   dureeMaxDerogatoireAns: brut.credit.duree_max_ans.exception.valeur,
-  seuilTravauxDerogatoire: MANQUANTS_DANS_LE_JSON.seuilTravauxDerogatoire,
+  seuilTravauxDerogatoire: brut.credit.seuil_travaux_duree_derogatoire.valeur,
   grilleTaux,
   tauxAssuranceAnnuel: brut.credit.taux_assurance_annuel.valeur,
   tauxGarantie: brut.credit.taux_garantie.valeur,
@@ -89,9 +77,13 @@ export const baremes = {
     travauxAnnee: st.travaux_imprevus.annee,
     baissePrix: st.baisse_prix,
   } satisfies ParametresStress,
-  solidite: MANQUANTS_DANS_LE_JSON.solidite satisfies SeuilsSolidite,
-  rendementPlacementDefaut: MANQUANTS_DANS_LE_JSON.rendementPlacementDefaut,
-  arrondis: MANQUANTS_DANS_LE_JSON.arrondis,
+  solidite: {
+    solide: brut.projections.indice_solidite.valeur.seuil_solide,
+    correct: brut.projections.indice_solidite.valeur.seuil_correct,
+    horizonAns: brut.projections.indice_solidite.valeur.horizon_ans,
+  } satisfies SeuilsSolidite,
+  rendementPlacementDefaut: brut.projections.rendement_placement_defaut.valeur,
+  arrondis: brut.arrondis_affichage.valeur,
 } as const;
 
 export type Baremes = typeof baremes;

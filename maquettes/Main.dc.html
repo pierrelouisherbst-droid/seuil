@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Seuil · Accueil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0E13}
+a{color:#C8F031}a:hover{color:#E2FF7A}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.up{animation:up .7s cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}.d4{animation-delay:.45s}
+.bar{transform-origin:left;animation:grow 1.1s cubic-bezier(.2,.7,.2,1) .4s both}
+.dot{animation:pulse 1.8s ease-in-out infinite}
+.card{transition:transform .25s ease,border-color .25s ease,background .25s ease}
+.card:hover{transform:translateY(-4px);border-color:#C8F031 !important;background:#18202B !important}
+.btn{transition:transform .2s ease,filter .2s ease}.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.feat{transition:border-color .2s ease}.feat:hover{border-color:#3A4658 !important}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #0B0E13; color: #F3F2ED; font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.55">
+<div style="max-width: 1200px; margin: 0 auto; padding: 0 32px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 28px 0">
+<a href="#top" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #F3F2ED">
+<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#C8F031" stroke-width="2.2" aria-hidden="true"><path d="M7 27V9a8 8 0 0 1 16 0v18"/><path d="M3 27h24"/><circle cx="19" cy="18" r="1.4" fill="#C8F031"/></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.5px">seuil</span>
+</a>
+<nav style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px; font-size: 15px">
+<a href="Apport.dc.html" style="color: #A3ACB9; text-decoration: none">Préparer mon apport</a>
+<a href="Annonce.dc.html" style="color: #A3ACB9; text-decoration: none">Analyser une annonce</a>
+<a href="#regles" style="color: #A3ACB9; text-decoration: none">Les règles du jeu</a>
+<a class="btn" href="Simulateur.dc.html" style="background: #C8F031; color: #0B0E13; text-decoration: none; font-weight: 600; padding: 12px 20px; border-radius: 999px">Lancer une simulation</a>
+</nav>
+</header>
+
+<section id="top" style="display: flex; flex-wrap: wrap; align-items: center; gap: 56px; padding: 72px 0 96px">
+<div style="flex: 1 1 520px; min-width: 0">
+<div class="up" style="display: inline-flex; align-items: center; gap: 10px; border: 1px solid #263040; border-radius: 999px; padding: 6px 14px; font-size: 14px; color: #A3ACB9">
+<span class="dot" style="width: 8px; height: 8px; border-radius: 50%; background: #C8F031"></span>Taux et barèmes à jour · décembre 2026
+</div>
+<h1 class="up d1" style="font-family: 'Space Grotesk', sans-serif; font-size: 68px; line-height: 1.02; letter-spacing: -2px; margin: 24px 0 0; font-weight: 700">Combien tu peux vraiment acheter, <span style="color: #C8F031">aujourd'hui</span> ?</h1>
+<p class="up d2" style="font-size: 20px; color: #A3ACB9; margin: 24px 0 0; max-width: 540px">Capacité d'emprunt aux taux du jour, frais, aides, fiscalité et projections sur 10 ans. Sans compte, sans inscription : rien n'est stocké.</p>
+<div class="up d3" style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px">
+<a class="btn" href="Simulateur.dc.html" style="background: #C8F031; color: #0B0E13; text-decoration: none; font-weight: 600; font-size: 17px; padding: 16px 28px; border-radius: 999px">Je simule mon achat</a>
+<a class="btn" href="Annonce.dc.html" style="border: 1px solid #3A4658; color: #F3F2ED; text-decoration: none; font-weight: 500; font-size: 17px; padding: 16px 28px; border-radius: 999px">J'ai trouvé un bien</a>
+</div>
+</div>
+
+<div class="up d4" style="flex: 1 1 400px; min-width: 0; background: #141922; border: 1px solid #263040; border-radius: 24px; padding: 32px">
+<div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #A3ACB9"><span>Capacité d'emprunt</span><span>25 ans · 3,90 %</span></div>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 56px; font-weight: 700; letter-spacing: -1.5px; margin-top: 6px; font-variant-numeric: tabular-nums">{{capa}} €</div>
+<div style="font-size: 15px; color: #A3ACB9">pour 2 400 € nets par mois et 15 000 € d'apport</div>
+<div style="display: flex; flex-direction: column; gap: 14px; margin-top: 28px">
+<div><div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px"><span>Prêt bancaire</span><span style="color: #A3ACB9">153 500 €</span></div><div style="height: 10px; background: #1F2733; border-radius: 6px"><div class="bar" style="width: 91%; height: 10px; border-radius: 6px; background: #C8F031"></div></div></div>
+<div><div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px"><span>Apport</span><span style="color: #A3ACB9">15 000 €</span></div><div style="height: 10px; background: #1F2733; border-radius: 6px"><div class="bar" style="width: 9%; height: 10px; border-radius: 6px; background: #7CB8FF"></div></div></div>
+<div><div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px"><span>Frais de notaire et garantie</span><span style="color: #A3ACB9">− 13 200 €</span></div><div style="height: 10px; background: #1F2733; border-radius: 6px"><div class="bar" style="width: 8%; height: 10px; border-radius: 6px; background: #FF9466"></div></div></div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid #263040; margin-top: 28px; padding-top: 20px">
+<span style="color: #A3ACB9">Prix du bien possible</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: #C8F031">155 000 €</span>
+</div>
+</div>
+</section>
+
+<section style="padding: 0 0 96px">
+<h2 style="font-family: 'Space Grotesk', sans-serif; font-size: 40px; letter-spacing: -1px; margin: 0">Tu en es où ?</h2>
+<p style="color: #A3ACB9; font-size: 18px; margin: 10px 0 36px">Choisis ton point de départ, on s'occupe du reste.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
+<sc-for list="{{entrees}}" as="e" hint-placeholder-count="3">
+<a class="card" href="{{e.href}}" style="display: flex; flex-direction: column; gap: 14px; text-decoration: none; color: #F3F2ED; background: #141922; border: 1px solid #263040; border-radius: 20px; padding: 28px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: #C8F031">{{e.num}}</span><span style="font-size: 22px; color: #A3ACB9" aria-hidden="true">→</span></div>
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600; letter-spacing: -0.5px">{{e.titre}}</div>
+<div style="color: #A3ACB9; font-size: 16px">{{e.texte}}</div>
+<div style="font-size: 14px; color: #F3F2ED; border-top: 1px solid #263040; padding-top: 14px">{{e.inclus}}</div>
+</a>
+</sc-for>
+</div>
+</section>
+
+<section style="padding: 0 0 96px">
+<h2 style="font-family: 'Space Grotesk', sans-serif; font-size: 40px; letter-spacing: -1px; margin: 0 0 36px">Tout ce que Seuil calcule pour toi</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+<sc-for list="{{features}}" as="f" hint-placeholder-count="10">
+<div class="feat" style="background: #11151C; border: 1px solid #1F2733; border-radius: 16px; padding: 22px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; color: #C8F031">{{f.n}}</div>
+<div style="font-weight: 600; font-size: 17px; margin-top: 8px">{{f.t}}</div>
+<div style="color: #A3ACB9; font-size: 15px; margin-top: 6px">{{f.d}}</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section id="regles" style="padding: 0 0 96px">
+<h2 style="font-family: 'Space Grotesk', sans-serif; font-size: 40px; letter-spacing: -1px; margin: 0">Les règles du jeu, à jour</h2>
+<p style="color: #A3ACB9; font-size: 18px; margin: 10px 0 36px">Ce que les banques appliquent en ce moment. Chaque chiffre est daté et sourcé dans le simulateur.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<sc-for list="{{regles}}" as="r" hint-placeholder-count="4">
+<div style="border-top: 2px solid #C8F031; padding-top: 18px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 48px; font-weight: 700; letter-spacing: -1.5px">{{r.v}}</div>
+<div style="color: #A3ACB9; font-size: 15px">{{r.l}}</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="display: flex; flex-wrap: wrap; align-items: center; gap: 32px; background: #141922; border: 1px solid #263040; border-radius: 24px; padding: 40px; margin-bottom: 72px">
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#C8F031" stroke-width="2.4" aria-hidden="true"><rect x="10" y="21" width="28" height="20" rx="4"/><path d="M16 21v-6a8 8 0 0 1 16 0v6"/></svg>
+<div style="flex: 1 1 420px; min-width: 0">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600">Rien ne quitte ton téléphone</div>
+<div style="color: #A3ACB9; margin-top: 6px">Pas de compte, pas d'email, pas de notifications. Les calculs tournent dans ton navigateur. Pour partager une simulation, tu envoies un simple lien.</div>
+</div>
+<a class="btn" href="Simulateur.dc.html" style="background: #C8F031; color: #0B0E13; text-decoration: none; font-weight: 600; padding: 14px 24px; border-radius: 999px">Commencer</a>
+</section>
+
+<footer style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; border-top: 1px solid #1F2733; padding: 28px 0 40px; font-size: 14px; color: #A3ACB9">
+<span>Simulation indicative, ce n'est pas un conseil en investissement. Barèmes : décembre 2026.</span>
+<span>seuil · [MENTIONS LÉGALES]</span>
+</footer>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2700}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { v: 0 }; }
+  componentDidMount() {
+    const target = 153500, dur = 1600, t0 = performance.now();
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      this.setState({ v: Math.round(target * e / 100) * 100 });
+      if (p < 1) this.raf = requestAnimationFrame(step);
+    };
+    this.raf = requestAnimationFrame(step);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  renderVals() {
+    return {
+      capa: this.state.v.toLocaleString('fr-FR'),
+      entrees: [
+        { num: '01', href: 'Apport.dc.html', titre: 'Je prépare mon apport', texte: "Combien mettre de côté chaque mois pour atteindre le bien que tu veux, et ce que la banque regarde vraiment.", inclus: "Plan d'épargne · Score banque · Parcours d'achat" },
+        { num: '02', href: 'Simulateur.dc.html', titre: "J'ai un apport, je simule", texte: "Tu renseignes ta situation, tu vois ce que tu peux acheter et ce que ça te rapporte sur 1, 5 et 10 ans.", inclus: 'Capacité · Résidence ou locatif · Stress tests' },
+        { num: '03', href: 'Annonce.dc.html', titre: "J'ai trouvé un bien", texte: "Colle le texte de l'annonce : prix comparé au quartier, coût mensuel réel et rentabilité en quelques secondes.", inclus: 'Prix du marché · Alerte DPE · Rendement' }
+      ],
+      features: [
+        { n: '01', t: "Capacité d'emprunt", d: 'Aux taux du jour, règle des 35 % incluse.' },
+        { n: '02', t: "Plan d'apport", d: 'Combien épargner par mois, et pendant combien de temps.' },
+        { n: '03', t: 'Score banque', d: 'Ta note sur 100 et comment la faire monter.' },
+        { n: '04', t: 'Résidence ou locatif', d: 'Acheter ou louer, vide, meublé ou bailleur privé.' },
+        { n: '05', t: 'Projections 1, 5, 10 ans', d: 'Trois scénarios, tous les frais et impôts.' },
+        { n: '06', t: 'Stress tests', d: 'Perte d’emploi, vacance, travaux : ton projet tient ?' },
+        { n: '07', t: 'Immobilier ou placement', d: 'Ce que donnerait ton apport placé ailleurs.' },
+        { n: '08', t: 'Acheter à deux', d: 'En couple ou entre amis, avec la part de chacun.' },
+        { n: '09', t: 'Où acheter', d: 'La carte de ce que ton budget permet, ville par ville.' },
+        { n: '10', t: 'Dossier et partage', d: 'PDF pour la banque et lien à envoyer.' }
+      ],
+      regles: [
+        { v: '35 %', l: "d'endettement maximum, assurance comprise" },
+        { v: '25 ans', l: 'de durée maximum (27 ans dans le neuf ou avec travaux)' },
+        { v: '3,90 %', l: 'taux moyen négocié sur 25 ans, décembre 2026' },
+        { v: '≈ 7,5 %', l: "de frais de notaire dans l'ancien" }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

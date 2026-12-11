@@ -32,21 +32,32 @@ const projetType: ProjetLocatif = {
 const central = { croissancePrixAnnuelle: 0.015, moisVacance: 1 };
 
 describe("baremes.json", () => {
-  it("chaque valeur porte sa source, sa date et un drapeau a_verifier", () => {
+  it("chaque valeur porte sa source, sa date et un drapeau a_verifier (les siens ou ceux de son groupe)", () => {
+    // Conventions du kit : la date s'appelle verifie_le, et un groupe (frais_notaire,
+    // prélèvements sociaux…) peut donner source, date et a_verifier pour toutes ses valeurs.
+    type Herite = { source: boolean; date: boolean; aVerifier: boolean };
+    const lire = (n: Record<string, unknown>, parent: Herite): Herite => ({
+      source:
+        parent.source ||
+        (typeof n.source === "string" && n.source.length > 0) ||
+        (Array.isArray(n.sources) && n.sources.length > 0),
+      date: parent.date || typeof n.verifie_le === "string" || typeof n.date === "string",
+      aVerifier: parent.aVerifier || typeof n.a_verifier === "boolean",
+    });
     const manquants: string[] = [];
-    const parcourir = (noeud: unknown, chemin: string) => {
-      if (noeud && typeof noeud === "object" && "valeur" in noeud) {
-        const n = noeud as Record<string, unknown>;
-        if (typeof n.source !== "string" || !n.source) manquants.push(`${chemin}.source`);
-        if (typeof n.date !== "string" || !n.date) manquants.push(`${chemin}.date`);
-        if (typeof n.a_verifier !== "boolean") manquants.push(`${chemin}.a_verifier`);
+    const parcourir = (noeud: unknown, chemin: string, parent: Herite) => {
+      if (!noeud || typeof noeud !== "object" || Array.isArray(noeud)) return;
+      const n = noeud as Record<string, unknown>;
+      const h = lire(n, parent);
+      if ("valeur" in n) {
+        if (!h.source) manquants.push(`${chemin}.source`);
+        if (!h.date) manquants.push(`${chemin}.date`);
+        if (!h.aVerifier) manquants.push(`${chemin}.a_verifier`);
         return;
       }
-      if (noeud && typeof noeud === "object") {
-        for (const [cle, v] of Object.entries(noeud)) if (cle !== "_meta") parcourir(v, chemin ? `${chemin}.${cle}` : cle);
-      }
+      for (const [cle, v] of Object.entries(n)) parcourir(v, chemin ? `${chemin}.${cle}` : cle, h);
     };
-    parcourir(baremesJson, "");
+    parcourir(baremesJson, "", { source: false, date: false, aVerifier: false });
     expect(manquants).toEqual([]);
   });
 
