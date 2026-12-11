@@ -1,7 +1,14 @@
-import { Bientot } from "@/components/Bientot";
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { Chargement } from "@/components/etat";
+import AnalyseAnnonce from "./AnalyseAnnonce";
 
-export const metadata = { title: "Seuil · Analyse d'annonce" };
+export const metadata: Metadata = { title: "Seuil · Analyse d'annonce" };
 
 export default function Page() {
-  return <Bientot titre="Analyse d'annonce" texte="Cet écran arrive à l'étape 5 : colle une annonce, on l'analyse dans ton navigateur." />;
+  return (
+    <Suspense fallback={<Chargement />}>
+      <AnalyseAnnonce />
+    </Suspense>
+  );
 }

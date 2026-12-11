@@ -47,6 +47,8 @@ export interface EtatSimulation {
   typeCredit: string;
   /** Mois d'affilée avec de l'épargne (0, 1, 3 ou 6 : un par palier). */
   moisEpargne: number;
+  /** Prix du bien d'une annonce analysée (0 : pas d'annonce, on simule le budget maximal). */
+  prixAnnonce: number;
 }
 
 /**
@@ -81,6 +83,7 @@ export const ETAT_DEFAUT: EtatSimulation = {
   decouvert: "jamais",
   typeCredit: "aucun",
   moisEpargne: 0,
+  prixAnnonce: 0,
 };
 
 const criteres = baremes.scoreBanque.criteres;
@@ -95,14 +98,15 @@ export const BORNES = {
   credits: { min: 0, max: 800, pas: 10 },
   apport: { min: 0, max: 80_000, pas: 1000 },
   loyer: { min: 200, max: 2500, pas: 10 },
-  taxeFonciere: { min: 0, max: 4000, pas: 50 },
-  copropriete: { min: 0, max: 4000, pas: 50 },
+  taxeFonciere: { min: 0, max: 4000, pas: 10 },
+  copropriete: { min: 0, max: 6000, pas: 10 },
   assurancePno: { min: 0, max: 600, pas: 10 },
   part: { min: 10, max: 90, pas: 5 },
   mobilier: { min: 0, max: 20_000, pas: 500 },
   loyerActuel: { min: 200, max: 2500, pas: 10 },
   prixVise: { min: 80_000, max: 350_000, pas: 5000 },
   epargneMensuelle: { min: 50, max: 1200, pas: 25 },
+  prixAnnonce: { min: 0, max: 3_000_000, pas: 100 },
 } as const;
 
 type CleNombre = keyof typeof BORNES;
@@ -135,6 +139,7 @@ const CLES: Record<keyof EtatSimulation, string> = {
   decouvert: "dc",
   typeCredit: "tc",
   moisEpargne: "me",
+  prixAnnonce: "pa",
 };
 
 const parmi = <T extends string | number>(v: string | null, liste: readonly T[], defaut: T): T =>
@@ -179,6 +184,7 @@ export function decoderEtat(params: URLSearchParams | string): EtatSimulation {
     decouvert: parmi(g("decouvert"), ids(criteres.decouvert.niveaux), ETAT_DEFAUT.decouvert),
     typeCredit: parmi(g("typeCredit"), ids(criteres.credits.niveaux), ETAT_DEFAUT.typeCredit),
     moisEpargne: parmi(g("moisEpargne"), MOIS_EPARGNE, ETAT_DEFAUT.moisEpargne),
+    prixAnnonce: nombre(g("prixAnnonce"), "prixAnnonce"),
   };
 }
 

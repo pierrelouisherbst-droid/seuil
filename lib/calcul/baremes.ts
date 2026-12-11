@@ -130,6 +130,15 @@ export const baremes = {
     },
   },
   scoreBanque: brut.score_banque as BaremeScore,
+  analyseAnnonce: {
+    toleranceFine: brut.analyse_annonce.zone_au_prix_repere_fin,
+    toleranceMoyenne: brut.analyse_annonce.zone_au_prix_repere_moins_precis,
+  },
+  dpeInterdictionLocation: {
+    G: brut.dpe_interdiction_location.G,
+    F: brut.dpe_interdiction_location.F,
+    E: brut.dpe_interdiction_location.E,
+  } as Record<string, string>,
   parcoursAchat: {
     retractationJours: brut.parcours_achat.retractation_compromis_jours.valeur,
     reflexionOffrePretJours: brut.parcours_achat.reflexion_offre_pret_jours.valeur,

@@ -48,7 +48,12 @@
       "periode": "1er janvier au 31 décembre 2025",
       "source": "Notaires de France – Chambre des notaires du Bas-Rhin, CID light 2025 T4",
       "url": "https://chambre-bas-rhin.notaires.fr/storage/file_manager_files/2026/04/cid-light67-2025t4.pdf",
-      "verifie_le": "2026-12-11"
+      "verifie_le": "2026-12-11",
+      "cp": [
+        "67000",
+        "67100",
+        "67200"
+      ]
     },
     {
       "code": "EMS",
@@ -70,47 +75,78 @@
       "nom": "Mulhouse",
       "niveau": "commune",
       "parent": "68",
-      "appartement_ancien_m2": 1390,
+      "appartement_ancien_m2": 1160,
       "evolution_1_an": -0.036,
-      "periode": "année 2024",
+      "periode": "1er janvier au 31 décembre 2024",
+      "source": "Notaires Alsace Moselle, dossier de presse « Les marchés immobiliers », mars 2025",
+      "a_actualiser": true,
+      "verifie_le": "2026-12-11",
+      "url": "https://cir-colmar-metz.notaires.fr/storage/file_manager_files/news/alsace-moselle-mars-2025.pdf",
+      "cp": [
+        "68100",
+        "68200"
+      ],
+      "note": "Corrigé le 2026-12-11 : le dossier indique 1 160 €/m² (et non 1 390)."
+    },
+    {
+      "code": "68",
+      "nom": "Haut-Rhin",
+      "niveau": "departement",
+      "appartement_ancien_m2": 1810,
+      "evolution_1_an": -0.021,
+      "appartement_neuf_m2": 3970,
+      "periode": "1er janvier au 31 décembre 2024",
       "source": "Notaires Alsace Moselle, dossier de presse « Les marchés immobiliers », mars 2025",
       "url": "https://cir-colmar-metz.notaires.fr/storage/file_manager_files/news/alsace-moselle-mars-2025.pdf",
       "a_actualiser": true,
       "verifie_le": "2026-12-11"
     },
     {
-      "code": "68",
-      "nom": "Haut-Rhin",
-      "niveau": "departement",
-      "appartement_ancien_m2": null,
-      "a_completer": "Reprendre la médiane départementale de la dernière publication des Notaires Alsace Moselle.",
-      "url": "https://cir-colmar-metz.notaires.fr/"
-    },
-    {
       "code": "68066",
       "nom": "Colmar",
       "niveau": "commune",
       "parent": "68",
-      "appartement_ancien_m2": null,
-      "a_completer": "Reprendre la médiane de Colmar dans la dernière publication des Notaires Alsace Moselle (Colmar y figure parmi les villes suivies).",
-      "url": "https://cir-colmar-metz.notaires.fr/"
+      "appartement_ancien_m2": 2190,
+      "evolution_1_an": -0.025,
+      "periode": "1er janvier au 31 décembre 2024",
+      "source": "Notaires Alsace Moselle, dossier de presse « Les marchés immobiliers », mars 2025",
+      "url": "https://cir-colmar-metz.notaires.fr/storage/file_manager_files/news/alsace-moselle-mars-2025.pdf",
+      "a_actualiser": true,
+      "verifie_le": "2026-12-11",
+      "cp": [
+        "68000"
+      ]
     },
     {
       "code": "57",
       "nom": "Moselle",
       "niveau": "departement",
-      "appartement_ancien_m2": null,
-      "a_completer": "Reprendre la médiane départementale de la dernière publication des Notaires Alsace Moselle.",
-      "url": "https://cir-colmar-metz.notaires.fr/"
+      "appartement_ancien_m2": 2030,
+      "evolution_1_an": -0.013,
+      "appartement_neuf_m2": 3880,
+      "periode": "1er janvier au 31 décembre 2024",
+      "source": "Notaires Alsace Moselle, dossier de presse « Les marchés immobiliers », mars 2025",
+      "url": "https://cir-colmar-metz.notaires.fr/storage/file_manager_files/news/alsace-moselle-mars-2025.pdf",
+      "a_actualiser": true,
+      "verifie_le": "2026-12-11"
     },
     {
       "code": "57463",
       "nom": "Metz",
       "niveau": "commune",
       "parent": "57",
-      "appartement_ancien_m2": null,
-      "a_completer": "Reprendre la médiane de Metz dans la dernière publication des Notaires Alsace Moselle.",
-      "url": "https://cir-colmar-metz.notaires.fr/"
+      "appartement_ancien_m2": 2290,
+      "evolution_1_an": -0.044,
+      "periode": "1er janvier au 31 décembre 2024",
+      "source": "Notaires Alsace Moselle, dossier de presse « Les marchés immobiliers », mars 2025",
+      "url": "https://cir-colmar-metz.notaires.fr/storage/file_manager_files/news/alsace-moselle-mars-2025.pdf",
+      "a_actualiser": true,
+      "verifie_le": "2026-12-11",
+      "cp": [
+        "57000",
+        "57050",
+        "57070"
+      ]
     }
   ],
   "loyers": {
@@ -119,5 +155,6 @@
     "url": "https://www.data.gouv.fr/datasets/carte-des-loyers-indicateurs-de-loyers-dannonce-par-commune-en-2025",
     "licence": "Non indiquée sur la page 2025 de data.gouv.fr (les millésimes précédents et les réutilisations citent la Licence Ouverte 2.0) : à vérifier.",
     "a_verifier": true
-  }
+  },
+  "cp_ajoutes": "Les codes postaux des communes (champ cp) servent seulement à retrouver la commune d'une annonce ; ils ne viennent pas des notaires."
 }

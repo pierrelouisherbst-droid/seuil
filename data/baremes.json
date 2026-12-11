@@ -162,6 +162,15 @@
     ]
   },
 
+  "analyse_annonce": {
+    "zone_au_prix_repere_fin": 0.05,
+    "zone_au_prix_repere_moins_precis": 0.10,
+    "note": "Écart toléré autour du prix médian pour dire « au prix ». Élargi quand le repère n'est pas celui de la commune (CLAUDE.md), pour ne pas sur-interpréter.",
+    "source": "Hypothèse Seuil (CLAUDE.md)",
+    "verifie_le": "2026-12-11",
+    "a_verifier": false
+  },
+
   "parcours_achat": {
     "retractation_compromis_jours": {
       "valeur": 10,

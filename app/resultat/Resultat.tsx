@@ -19,7 +19,7 @@ import {
 } from "@/lib/calcul";
 import { BORNES, TRANCHES_PCT } from "@/lib/partage/etat";
 import { AvertissementBailleur, BadgeAVerifier, NIVEAUX, NOMS_REGIMES } from "@/components/fiscalite";
-import { projetLocatif, simuler } from "@/lib/partage/simulation";
+import { financerPrix, projetLocatif, simuler } from "@/lib/partage/simulation";
 
 const centaine = (v: number) => Math.round(v / 100) * 100;
 const pct = (v: number, d = 1) =>
@@ -38,19 +38,23 @@ export default function Resultat() {
   const central = useMemo(() => projectionLocative(projet, baremes.scenarios.central), [projet]);
 
   const prix = arrondirPrix(s.prix.prix);
+  const annonce = useMemo(() => (etat.prixAnnonce > 0 ? financerPrix(etat, s, etat.prixAnnonce) : null), [etat, s]);
+  /** Le bien étudié : celui de l'annonce s'il y en a une, sinon le budget maximal. */
+  const prixBien = annonce ? etat.prixAnnonce : prix;
+  const pretBien = annonce ? annonce.pret : s.pret;
   const location = useMemo(
     () =>
       acheterOuLouer({
-        prix,
+        prix: prixBien,
         apport: etat.apport,
-        pret: s.pret,
+        pret: pretBien,
         chargesProprietaire: etat.taxeFonciere + etat.copropriete,
         loyerActuel: etat.loyerActuel,
         hausseLoyers: baremes.hausseLoyersDefaut,
         croissancePrix: baremes.scenarios.central.croissancePrixAnnuelle,
         rendementPlacement: baremes.rendementPlacementDefaut,
       }),
-    [prix, etat.apport, s.pret, etat.taxeFonciere, etat.copropriete, etat.loyerActuel],
+    [prixBien, etat.apport, pretBien, etat.taxeFonciere, etat.copropriete, etat.loyerActuel],
   );
   const regimes = useMemo(
     () =>
@@ -69,8 +73,8 @@ export default function Resultat() {
   const loc = etat.objectif === "loc";
 
   // Achat à deux : valeur nette du bien (valeur − capital restant dû) dans HORIZON_REVENTE ans, scénario central.
-  const valeurRevente = prix * (1 + baremes.scenarios.central.croissancePrixAnnuelle) ** HORIZON_REVENTE;
-  const valeurNetteRevente = valeurRevente - capitalRestantDu(s.pret, HORIZON_REVENTE * 12);
+  const valeurRevente = prixBien * (1 + baremes.scenarios.central.croissancePrixAnnuelle) ** HORIZON_REVENTE;
+  const valeurNetteRevente = valeurRevente - capitalRestantDu(pretBien, HORIZON_REVENTE * 12);
 
   return (
     <div className="mx-auto w-full max-w-[1100px] px-5 pt-5 pb-8 md:px-8 lg:pt-8">
@@ -96,6 +100,40 @@ export default function Resultat() {
           {pct(baremes.tauxEndettementMax, 0)} est déjà atteinte. Ton budget se limite à ton apport. Rembourse un crédit en
           cours ou ajoute des revenus, puis relance la simulation.
         </p>
+      )}
+
+      {annonce && (
+        <section className={`mt-[18px] flex flex-col gap-2.5 rounded-[20px] border bg-surface p-[18px] ${annonce.depasse ? "border-data-orange" : "border-accent"}`}>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-semibold">Le bien de ton annonce : {formatEuros(etat.prixAnnonce)}</h2>
+            <button type="button" onClick={() => maj({ prixAnnonce: 0 })} className="min-h-11 text-sm text-accent hover:text-accent-hover">
+              Revenir à mon budget maximum
+            </button>
+          </div>
+          <dl className="grid grid-cols-2 gap-2.5 text-sm sm:grid-cols-4">
+            <div>
+              <dt className="text-[13px] text-muted">Frais de notaire</dt>
+              <dd className="font-semibold tabular-nums">{formatEuros(centaine(annonce.fraisNotaire))}</dd>
+            </div>
+            <div>
+              <dt className="text-[13px] text-muted">Prêt nécessaire</dt>
+              <dd className="font-semibold tabular-nums">{formatEuros(arrondirCapacite(annonce.capital))}</dd>
+            </div>
+            <div>
+              <dt className="text-[13px] text-muted">Mensualité</dt>
+              <dd className={`font-semibold tabular-nums ${annonce.depasse ? "text-data-orange" : ""}`}>{formatEuros(arrondirMensualite(annonce.mensualite))}</dd>
+            </div>
+            <div>
+              <dt className="text-[13px] text-muted">Maximum possible</dt>
+              <dd className="font-semibold tabular-nums">{formatEuros(arrondirMensualite(s.credit.mensualiteMax))}</dd>
+            </div>
+          </dl>
+          <p className="text-sm">
+            {annonce.depasse
+              ? `Trop cher pour ta situation : il faudrait ${formatEuros(arrondirMensualite(annonce.mensualite - s.credit.mensualiteMax))} de plus par mois. Négocie le prix, ajoute de l'apport ou cherche autour de ${formatEuros(prix)}.`
+              : "Ça passe : la mensualité reste sous le maximum de la banque. Les onglets ci-dessous et les projections utilisent le prix de ce bien."}
+          </p>
+        </section>
       )}
 
       <div className="mt-[18px] grid gap-[18px] lg:grid-cols-2 lg:items-start lg:gap-8">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ETAT_DEFAUT, MOIS_EPARGNE, decoderEtat, encoderEtat, type EtatSimulation } from "@/lib/partage/etat";
-import { projetLocatif, simuler } from "@/lib/partage/simulation";
+import { financerPrix, projetLocatif, simuler } from "@/lib/partage/simulation";
 import { projectionLocative, baremes } from "@/lib/calcul";
 
 describe("État dans l'adresse", () => {
@@ -39,6 +39,7 @@ describe("État dans l'adresse", () => {
       decouvert: "parfois",
       typeCredit: "conso",
       moisEpargne: 3,
+      prixAnnonce: 152_000,
     };
     const url = encoderEtat(e);
     expect(url.startsWith("?")).toBe(true);
@@ -95,6 +96,20 @@ describe("Simulation complète depuis l'état", () => {
     const p = projectionLocative(projetLocatif(ETAT_DEFAUT, s), baremes.scenarios.central);
     expect(Math.abs(p.effortAnnuel - 4580)).toBeLessThan(1);
     expect(Math.abs(p.gainNet(10) - 9_972)).toBeLessThan(1);
+  });
+
+  it("bien d'une annonce : le prêt couvre prix + frais − apport, et retrouve le prix par la formule inverse", () => {
+    const e = { ...ETAT_DEFAUT, prixAnnonce: 152_000 };
+    const s = simuler(e);
+    const f = financerPrix(e, s, 152_000);
+    // prixBienPossible(capital, apport) doit redonner 152 000 €
+    expect((f.capital + e.apport - f.garantie) / (1 + baremes.fraisNotaire.ancien)).toBeCloseTo(152_000, 6);
+    expect(f.depasse).toBe(false);
+    expect(financerPrix(e, s, 300_000).depasse).toBe(true);
+    expect(financerPrix({ ...e, apport: 80_000 }, s, 50_000).capital).toBe(0);
+    const p = projetLocatif(e, s);
+    expect(p.prix).toBe(152_000);
+    expect(p.credit.capital).toBeCloseTo(f.capital, 9);
   });
 
   it("à deux, les revenus s'additionnent", () => {

@@ -3,7 +3,9 @@
  * le simulateur, le résultat et les projections : un seul endroit où l'on calcule.
  */
 import {
+  assuranceMensuelle,
   baremes,
+  mensualiteHorsAssurance,
   capaciteEmprunt,
   coutTotalCredit,
   prixBienPossible,
@@ -52,10 +54,42 @@ export function simuler(e: EtatSimulation) {
 }
 
 /**
- * Le bien locatif simulé : au prix possible affiché (arrondi à 1 000 €, comme dans
+ * Financer un bien à un prix donné (celui d'une annonce) : le prêt couvre ce que l'apport ne couvre pas,
+ * frais de notaire et garantie compris. Inverse de prixBienPossible :
+ * prix × (1 + notaire) = capital + apport − garantie, avec garantie = taux × capital.
+ */
+export function financerPrix(e: EtatSimulation, s: ReturnType<typeof simuler>, prix: number) {
+  const notaire = baremes.fraisNotaire[e.bien];
+  const capital = Math.max(0, (prix * (1 + notaire) - e.apport) / (1 - baremes.tauxGarantie));
+  const pret = { ...s.pret, capital };
+  const mensualite = mensualiteHorsAssurance(pret) + assuranceMensuelle(capital, baremes.tauxAssuranceAnnuel);
+  return {
+    capital,
+    pret,
+    mensualite,
+    fraisNotaire: prix * notaire,
+    garantie: capital * baremes.tauxGarantie,
+    /** Mensualité au-delà de ce que la règle d'endettement permet. */
+    depasse: mensualite > s.credit.mensualiteMax + 1e-9,
+  };
+}
+
+/**
+ * Le bien locatif simulé : celui de l'annonce s'il y en a une, sinon au prix possible affiché (arrondi à 1 000 €, comme dans
  * cas-de-test.md où le bien de 155 000 € est financé comme la première ligne).
  */
 export function projetLocatif(e: EtatSimulation, s: ReturnType<typeof simuler>): ProjetLocatif {
+  if (e.prixAnnonce > 0) {
+    // Le bien d'une annonce : son prix, et le prêt qu'il faut pour l'acheter.
+    return {
+      prix: e.prixAnnonce,
+      fraisNotaire: baremes.fraisNotaire[e.bien],
+      apport: e.apport,
+      loyerMensuel: e.loyer,
+      charges: { taxeFonciere: e.taxeFonciere, copropriete: e.copropriete, assurancePno: e.assurancePno },
+      credit: financerPrix(e, s, e.prixAnnonce).pret,
+    };
+  }
   return {
     prix: arrondirPrix(s.prix.prix),
     fraisNotaire: baremes.fraisNotaire[e.bien],

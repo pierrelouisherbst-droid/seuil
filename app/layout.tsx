@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
+import { PiedDePage } from "@/components/PiedDePage";
 import "./globals.css";
 
 // Polices embarquées au build : aucun appel à Google pendant la navigation.
@@ -17,7 +18,10 @@ export const viewport: Viewport = { themeColor: "#0B0E13" };
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className={`${inter.variable} ${spaceGrotesk.variable}`}>
-      <body className="min-h-dvh bg-bg text-text">{children}</body>
+      <body className="flex min-h-dvh flex-col bg-bg text-text">
+        <div className="flex-1">{children}</div>
+        <PiedDePage />
+      </body>
     </html>
   );
 }
