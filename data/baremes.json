@@ -1,0 +1,142 @@
+{
+  "_meta": {
+    "description": "Barèmes du simulateur Seuil. Chaque valeur porte sa source, sa date et un drapeau a_verifier. Aucun chiffre réglementaire ne doit être écrit en dur ailleurs.",
+    "mise_a_jour": "2026-12-11"
+  },
+  "endettement": {
+    "taux_max": {
+      "valeur": 0.35,
+      "unite": "part des revenus nets, assurance comprise",
+      "source": "HCSF, décision D-HCSF-2021-7 (norme juridiquement contraignante depuis le 1er janvier 2022)",
+      "date": "2021-12",
+      "a_verifier": true
+    }
+  },
+  "duree": {
+    "max_ans": {
+      "valeur": 25,
+      "source": "HCSF, décision D-HCSF-2021-7",
+      "date": "2021-12",
+      "a_verifier": true
+    },
+    "max_ans_derogatoire": {
+      "valeur": 27,
+      "conditions": "neuf (VEFA), construction ou travaux ≥ 10 % du coût total, avec différé d'amortissement",
+      "source": "HCSF, décision D-HCSF-2021-7",
+      "date": "2021-12",
+      "a_verifier": true
+    },
+    "seuil_travaux_derogatoire": {
+      "valeur": 0.10,
+      "unite": "part des travaux dans le coût total de l'opération",
+      "source": "HCSF, décision D-HCSF-2021-7",
+      "date": "2021-12",
+      "a_verifier": true
+    }
+  },
+  "taux_credit": {
+    "valeur": {
+      "excellent": { "15": 0.0345, "20": 0.0360, "25": 0.0370 },
+      "moyen": { "15": 0.0355, "20": 0.0380, "25": 0.0390 },
+      "fragile": { "15": 0.0395, "20": 0.0415, "25": 0.0430 }
+    },
+    "unite": "taux nominal annuel hors assurance, par profil et par durée (années)",
+    "source": "Valeurs d'exemple alignées sur cas-de-test.md. À remplacer par un baromètre de courtier daté avant mise en ligne.",
+    "date": "2026-12",
+    "a_verifier": true
+  },
+  "assurance_emprunteur": {
+    "taux_annuel": {
+      "valeur": 0.003,
+      "unite": "part du capital emprunté par an",
+      "source": "Hypothèse cas-de-test.md (ordre de grandeur pour un emprunteur de moins de 35 ans)",
+      "date": "2026-12",
+      "a_verifier": true
+    }
+  },
+  "garantie": {
+    "taux": {
+      "valeur": 0.01,
+      "unite": "part du capital emprunté, payée à l'achat",
+      "source": "Hypothèse cas-de-test.md (ordre de grandeur caution type Crédit Logement)",
+      "date": "2026-12",
+      "a_verifier": true
+    }
+  },
+  "frais_notaire": {
+    "ancien": {
+      "valeur": 0.075,
+      "unite": "part du prix",
+      "source": "Hypothèse cas-de-test.md. Attention : depuis la loi de finances 2025, la plupart des départements ont relevé les droits de mutation, ce qui porte plutôt les frais à environ 8 % dans l'ancien.",
+      "date": "2026-12",
+      "a_verifier": true
+    },
+    "neuf": {
+      "valeur": 0.025,
+      "unite": "part du prix",
+      "source": "Hypothèse cas-de-test.md",
+      "date": "2026-12",
+      "a_verifier": true
+    }
+  },
+  "apport": {
+    "conseille_pct": {
+      "valeur": 0.10,
+      "unite": "part du prix visé, couvre frais de notaire et garantie",
+      "source": "Usage bancaire courant ; hypothèse cas-de-test.md",
+      "date": "2026-12",
+      "a_verifier": true
+    }
+  },
+  "scenarios": {
+    "valeur": {
+      "pessimiste": { "croissance_prix_annuelle": 0.0, "mois_vacance": 2 },
+      "central": { "croissance_prix_annuelle": 0.015, "mois_vacance": 1 },
+      "optimiste": { "croissance_prix_annuelle": 0.03, "mois_vacance": 0 }
+    },
+    "source": "Hypothèses Seuil, cas-de-test.md",
+    "date": "2026-12",
+    "a_verifier": true
+  },
+  "stress_tests": {
+    "valeur": {
+      "vacance_mois_supplementaires": 3,
+      "hausse_taxe_fonciere": 0.30,
+      "travaux_montant": 8000,
+      "travaux_annee": 3,
+      "baisse_prix": 0.10
+    },
+    "source": "Hypothèses Seuil (CLAUDE.md)",
+    "date": "2026-12",
+    "a_verifier": true
+  },
+  "indice_solidite": {
+    "valeur": {
+      "seuil_solide": 20000,
+      "seuil_correct": 0,
+      "horizon_ans": 10
+    },
+    "source": "Hypothèses Seuil (CLAUDE.md), seuils à affiner",
+    "date": "2026-12",
+    "a_verifier": true
+  },
+  "placement": {
+    "rendement_defaut": {
+      "valeur": 0.04,
+      "unite": "rendement annuel, modifiable par l'utilisateur",
+      "source": "Hypothèse cas-de-test.md",
+      "date": "2026-12",
+      "a_verifier": true
+    }
+  },
+  "arrondis": {
+    "valeur": {
+      "capacite": 500,
+      "prix": 1000,
+      "mensualite": 1
+    },
+    "source": "Règle d'affichage Seuil (CLAUDE.md), pas un chiffre réglementaire",
+    "date": "2026-12",
+    "a_verifier": false
+  }
+}

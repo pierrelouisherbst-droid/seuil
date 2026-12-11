@@ -1,0 +1,215 @@
+/**
+ * Règles de CLAUDE.md sans chiffre dans cas-de-test.md : cohérence, cas limites, barèmes.
+ */
+import { describe, expect, it } from "vitest";
+import baremesJson from "@/data/baremes.json";
+import {
+  arrondirCapacite,
+  arrondirMensualite,
+  arrondirPrix,
+  baremes,
+  capaciteEmprunt,
+  capitalRestantDu,
+  dureeMaxAutorisee,
+  indiceSolidite,
+  planApport,
+  projectionLocative,
+  stressTests,
+  tauxPourProfil,
+  valeurPlacement,
+  type ProjetLocatif,
+} from "@/lib/calcul";
+
+const projetType: ProjetLocatif = {
+  prix: 155_000,
+  fraisNotaire: 0.075,
+  apport: 15_000,
+  loyerMensuel: 650,
+  charges: { taxeFonciere: 900, copropriete: 600, assurancePno: 150 },
+  credit: { capital: 153_472.04, tauxAnnuel: 0.039, dureeAns: 25, tauxAssuranceAnnuel: 0.003 },
+};
+const central = { croissancePrixAnnuelle: 0.015, moisVacance: 1 };
+
+describe("baremes.json", () => {
+  it("chaque valeur porte sa source, sa date et un drapeau a_verifier", () => {
+    const manquants: string[] = [];
+    const parcourir = (noeud: unknown, chemin: string) => {
+      if (noeud && typeof noeud === "object" && "valeur" in noeud) {
+        const n = noeud as Record<string, unknown>;
+        if (typeof n.source !== "string" || !n.source) manquants.push(`${chemin}.source`);
+        if (typeof n.date !== "string" || !n.date) manquants.push(`${chemin}.date`);
+        if (typeof n.a_verifier !== "boolean") manquants.push(`${chemin}.a_verifier`);
+        return;
+      }
+      if (noeud && typeof noeud === "object") {
+        for (const [cle, v] of Object.entries(noeud)) if (cle !== "_meta") parcourir(v, chemin ? `${chemin}.${cle}` : cle);
+      }
+    };
+    parcourir(baremesJson, "");
+    expect(manquants).toEqual([]);
+  });
+
+  it("expose les hypothèses de cas-de-test.md par défaut", () => {
+    expect(baremes.tauxEndettementMax).toBe(0.35);
+    expect(baremes.tauxAssuranceAnnuel).toBe(0.003);
+    expect(baremes.tauxGarantie).toBe(0.01);
+    expect(baremes.fraisNotaire).toEqual({ ancien: 0.075, neuf: 0.025 });
+    expect(baremes.apportConseillePct).toBe(0.1);
+    expect(baremes.scenarios.central).toEqual(central);
+  });
+});
+
+describe("Taux et durée", () => {
+  it("le taux dépend du profil et de la durée", () => {
+    expect(tauxPourProfil("moyen", 25)).toBe(0.039);
+    expect(tauxPourProfil("moyen", 20)).toBe(0.038);
+    expect(tauxPourProfil("excellent", 25)).toBeLessThan(tauxPourProfil("moyen", 25));
+    expect(tauxPourProfil("fragile", 25)).toBeGreaterThan(tauxPourProfil("moyen", 25));
+  });
+
+  it("une durée hors grille prend la tranche supérieure (18 ans → 20 ans, 27 ans → 25 ans)", () => {
+    expect(tauxPourProfil("moyen", 18)).toBe(tauxPourProfil("moyen", 20));
+    expect(tauxPourProfil("moyen", 27)).toBe(tauxPourProfil("moyen", 25));
+    expect(tauxPourProfil("moyen", 10)).toBe(tauxPourProfil("moyen", 15));
+  });
+
+  it("25 ans max, 27 ans seulement pour le neuf, la construction ou des travaux ≥ 10 %", () => {
+    expect(dureeMaxAutorisee({ type: "ancien" })).toBe(25);
+    expect(dureeMaxAutorisee({ type: "neuf" })).toBe(27);
+    expect(dureeMaxAutorisee({ type: "construction" })).toBe(27);
+    expect(dureeMaxAutorisee({ type: "ancien", partTravaux: 0.1 })).toBe(27);
+    expect(dureeMaxAutorisee({ type: "ancien", partTravaux: 0.09 })).toBe(25);
+  });
+
+  it("refuse une durée au-delà du maximum", () => {
+    expect(() =>
+      capaciteEmprunt({ revenusNetsMensuels: 2400, creditsEnCours: 0, tauxAnnuel: 0.039, dureeAns: 30, tauxAssuranceAnnuel: 0.003, tauxEndettementMax: 0.35 }),
+    ).toThrow(/27 ans/);
+  });
+
+  it("capacité nulle si les crédits en cours mangent toute la marge", () => {
+    const c = capaciteEmprunt({ revenusNetsMensuels: 1000, creditsEnCours: 400, tauxAnnuel: 0.039, dureeAns: 25, tauxAssuranceAnnuel: 0.003, tauxEndettementMax: 0.35 });
+    expect(c.mensualiteMax).toBe(0);
+    expect(c.capital).toBe(0);
+  });
+
+  it("taux à 0 % : pas de division par zéro", () => {
+    const c = capaciteEmprunt({ revenusNetsMensuels: 2400, creditsEnCours: 0, tauxAnnuel: 0, dureeAns: 20, tauxAssuranceAnnuel: 0, tauxEndettementMax: 0.35 });
+    expect(c.capital).toBeCloseTo(840 * 240, 6);
+    expect(capitalRestantDu({ capital: 240_000, tauxAnnuel: 0, dureeAns: 20 }, 120)).toBeCloseTo(120_000, 6);
+  });
+
+  it("le capital restant dû vaut le capital au départ et 0 à la fin", () => {
+    const pret = { capital: 153_472.04, tauxAnnuel: 0.039, dureeAns: 25 };
+    expect(capitalRestantDu(pret, 0)).toBeCloseTo(pret.capital, 6);
+    expect(capitalRestantDu(pret, 300)).toBeCloseTo(0, 6);
+    expect(capitalRestantDu(pret, 360)).toBe(0);
+  });
+});
+
+describe("Arrondis d'affichage", () => {
+  it("capacité à 500 €, prix à 1 000 €, mensualité à l'euro", () => {
+    expect(arrondirCapacite(153_472)).toBe(153_500);
+    expect(arrondirCapacite(153_200)).toBe(153_000);
+    expect(arrondirPrix(155_291)).toBe(155_000);
+    expect(arrondirPrix(155_500)).toBe(156_000);
+    expect(arrondirMensualite(801.63)).toBe(802);
+  });
+});
+
+describe("Plan d'apport, cas limites", () => {
+  it("apport déjà atteint : 0 mois", () => {
+    expect(planApport({ prixVise: 160_000, dejaEpargne: 20_000, epargneMensuelle: 300, apportConseillePct: 0.1 }).mois).toBe(0);
+  });
+  it("aucune épargne mensuelle : pas de date", () => {
+    expect(planApport({ prixVise: 160_000, dejaEpargne: 4_000, epargneMensuelle: 0, apportConseillePct: 0.1 }).mois).toBeNull();
+  });
+});
+
+describe("Projection locative, cohérence", () => {
+  it("renvoie les années 0 à 10", () => {
+    const p = projectionLocative(projetType, central);
+    expect(p.annees.map((a) => a.annee)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(p.annees[10].gainNet).toBeCloseTo(p.gainNet(10), 6);
+  });
+
+  it("une fois le crédit remboursé, la mensualité ne compte plus dans l'effort", () => {
+    const court: ProjetLocatif = { ...projetType, credit: { ...projetType.credit, dureeAns: 5 } };
+    const p = projectionLocative(court, central);
+    const charges = 1650;
+    const loyers = 650 * 11;
+    // entre l'année 6 et l'année 7 : plus de mensualité, seul le cash-flow locatif compte
+    const delta = p.gainNet(7) - p.gainNet(6);
+    const valeur = (y: number) => 155_000 * 1.015 ** y;
+    expect(delta).toBeCloseTo(valeur(7) - valeur(6) + loyers - charges, 6);
+  });
+});
+
+describe("Stress tests", () => {
+  const resultats = stressTests(projetType, central);
+  const parId = Object.fromEntries(resultats.map((r) => [r.id, r]));
+  const reference = projectionLocative(projetType, central).gainNet(10);
+  const effortRef = projectionLocative(projetType, central).effortAnnuel;
+
+  it("propose les quatre chocs de CLAUDE.md", () => {
+    expect(resultats.map((r) => r.id)).toEqual(["vacance", "taxe-fonciere", "travaux", "baisse-prix"]);
+  });
+
+  it("chaque choc dégrade le gain à 10 ans", () => {
+    for (const r of resultats) expect(r.gainNet10).toBeLessThan(reference);
+  });
+
+  it("vacance +3 mois : effort annuel +1 950 €", () => {
+    expect(parId.vacance.projection.effortAnnuel - effortRef).toBeCloseTo(3 * 650, 6);
+  });
+
+  it("taxe foncière +30 % : 270 €/an de plus", () => {
+    expect(parId["taxe-fonciere"].projection.effortAnnuel - effortRef).toBeCloseTo(270, 6);
+  });
+
+  it("travaux de 8 000 € en année 3 : rien avant, −8 000 € à partir de l'année 3", () => {
+    const p = parId.travaux.projection;
+    const ref = projectionLocative(projetType, central);
+    expect(p.gainNet(2)).toBeCloseTo(ref.gainNet(2), 6);
+    expect(ref.gainNet(3) - p.gainNet(3)).toBeCloseTo(8000, 6);
+    expect(reference - p.gainNet(10)).toBeCloseTo(8000, 6);
+  });
+
+  it("prix −10 % : la valeur à 10 ans perd 10 %", () => {
+    expect(reference - parId["baisse-prix"].gainNet10).toBeCloseTo(0.1 * 155_000 * 1.015 ** 10, 6);
+  });
+
+  it("indice de solidité : > 20 000 € Solide, > 0 Correct, sinon Fragile", () => {
+    expect(indiceSolidite(20_001)).toBe("Solide");
+    expect(indiceSolidite(20_000)).toBe("Correct");
+    expect(indiceSolidite(1)).toBe("Correct");
+    expect(indiceSolidite(0)).toBe("Fragile");
+    expect(indiceSolidite(-5000)).toBe("Fragile");
+    expect(parId.vacance.indice).toBe(indiceSolidite(parId.vacance.gainNet10));
+  });
+});
+
+describe("Placement", () => {
+  it("sans rendement, on retrouve la somme versée", () => {
+    expect(valeurPlacement({ capitalInitial: 15_000, versementMensuel: 100, rendementAnnuel: 0, mois: 120 })).toBeCloseTo(27_000, 6);
+  });
+  it("12 mois à 4 %/an sans versement : +4 % exactement", () => {
+    expect(valeurPlacement({ capitalInitial: 10_000, versementMensuel: 0, rendementAnnuel: 0.04, mois: 12 })).toBeCloseTo(10_400, 6);
+  });
+});
+
+describe("Garde-fous", () => {
+  it("formatPourcent : « 5,03 % »", async () => {
+    const { formatPourcent } = await import("@/lib/calcul");
+    expect(formatPourcent(0.050322).replace(/\s/g, " ")).toBe("5,03 %");
+  });
+  it("refuse une durée nulle", async () => {
+    const { coefficientAnnuite } = await import("@/lib/calcul");
+    expect(() => coefficientAnnuite(0.039, 0)).toThrow(RangeError);
+  });
+  it("refuse un horizon de comparaison hors projection", async () => {
+    const { comparatifPlacement } = await import("@/lib/calcul");
+    const p = projectionLocative(projetType, central, { horizonAns: 5 });
+    expect(() => comparatifPlacement(p, { rendementAnnuel: 0.04, horizonAns: 10 })).toThrow(RangeError);
+  });
+});
